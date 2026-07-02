@@ -1,11 +1,16 @@
+let shaderNoiseTexture: HTMLImageElement | undefined;
+
 export function getShaderNoiseTexture(): HTMLImageElement | undefined {
   if (typeof window === 'undefined') {
     return undefined;
   }
 
-  const img = new Image();
-  img.src = noiseSrc;
-  return img;
+  if (shaderNoiseTexture === undefined) {
+    shaderNoiseTexture = new Image();
+    shaderNoiseTexture.src = noiseSrc;
+  }
+
+  return shaderNoiseTexture;
 }
 
 const noiseSrc =

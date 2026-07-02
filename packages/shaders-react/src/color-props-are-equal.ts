@@ -4,7 +4,9 @@ interface PropsWithColors {
 }
 
 export function colorPropsAreEqual(prevProps: PropsWithColors, nextProps: PropsWithColors): boolean {
-  for (const key in prevProps) {
+  const keys = new Set([...Object.keys(prevProps), ...Object.keys(nextProps)]);
+
+  for (const key of keys) {
     if (key === 'colors') {
       const prevIsArray = Array.isArray(prevProps.colors);
       const nextIsArray = Array.isArray(nextProps.colors);

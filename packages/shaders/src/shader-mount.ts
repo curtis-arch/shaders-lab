@@ -323,7 +323,30 @@ export class ShaderMount {
 
   /** Creates a texture from an image and sets it into a uniform value */
   private setTextureUniform = (uniformName: string, image: HTMLImageElement): void => {
-    if (!image.complete || image.naturalWidth === 0) {
+    if (!image.complete) {
+      image.addEventListener(
+        'load',
+        () => {
+          if (this.hasBeenDisposed || this.providedUniforms[uniformName] !== image) {
+            return;
+          }
+
+          this.setUniformValues({ [uniformName]: image });
+          this.render(performance.now());
+        },
+        { once: true }
+      );
+      image.addEventListener(
+        'error',
+        () => {
+          console.error(`Collab.ly Lab: image for uniform ${uniformName} failed to load`);
+        },
+        { once: true }
+      );
+      return;
+    }
+
+    if (image.naturalWidth === 0) {
       throw new Error(`Collab.ly Lab: image for uniform ${uniformName} must be fully loaded`);
     }
 

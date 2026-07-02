@@ -20,7 +20,6 @@ const imageFiles = [
   'contra.svg',
   'apple.svg',
   'paradigm.svg',
-  'paper-logo-only.svg',
   'brave.svg',
   'capy.svg',
   'infinite.svg',

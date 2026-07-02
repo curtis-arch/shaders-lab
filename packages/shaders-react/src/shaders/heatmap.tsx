@@ -92,7 +92,7 @@ export const Heatmap: React.FC<HeatmapProps> = memo(function HeatmapImpl({
   let processedImage: string;
 
   // toProcessedHeatmap expects the document object to exist. This prevents SSR issues during builds.
-  if (suspendWhenProcessingImage && typeof window !== 'undefined') {
+  if (suspendWhenProcessingImage && typeof window !== 'undefined' && imageUrl) {
     processedImage = suspend(
       (): Promise<string> => toProcessedHeatmap(imageUrl).then((result) => URL.createObjectURL(result.blob)),
       [imageUrl, 'heatmap']
