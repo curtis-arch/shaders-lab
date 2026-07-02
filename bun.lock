@@ -54,7 +54,7 @@
       "name": "@colabby-lab/shaders-react",
       "version": "0.0.76",
       "dependencies": {
-        "@colabby-lab/shaders": "workspace:*",
+        "@colabby-lab/shaders": "0.0.76",
       },
       "devDependencies": {
         "@types/react": "19.1.0",

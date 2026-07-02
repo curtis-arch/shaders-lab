@@ -227,9 +227,6 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
       const handleUpdateFailure = (error: unknown) => {
         if (!isStale) {
           handleShaderMountError(error);
-          shaderMountRef.current?.dispose();
-          shaderMountRef.current = null;
-          setIsInitialized(false);
         }
       };
 
