@@ -1,4 +1,4 @@
-import React, { memo, useLayoutEffect, useMemo, useState } from 'react';
+import React, { memo, useMemo } from 'react';
 import { ShaderMount, type ShaderComponentProps } from '../shader-mount.js';
 import {
   getShaderColorFromString,
@@ -11,9 +11,8 @@ import {
   type ImageShaderPreset,
 } from '@colabby-lab/shaders';
 
-import { transparentPixel } from '../transparent-pixel.js';
-import { suspend } from '../suspend.js';
 import { colorPropsAreEqual } from '../color-props-are-equal.js';
+import { useProcessedImageUrl } from '../use-processed-image-url.js';
 
 export interface HeatmapProps extends ShaderComponentProps, HeatmapParams {
   /**
@@ -60,6 +59,9 @@ export const sepiaPreset: HeatmapPreset = {
 
 export const heatmapPresets: HeatmapPreset[] = [defaultPreset, sepiaPreset];
 
+const processHeatmapImage = (imageUrl: string): Promise<Blob> =>
+  toProcessedHeatmap(imageUrl).then((result) => result.blob);
+
 export const Heatmap: React.FC<HeatmapProps> = memo(function HeatmapImpl({
   // Own props
   speed = defaultPreset.params.speed,
@@ -87,45 +89,7 @@ export const Heatmap: React.FC<HeatmapProps> = memo(function HeatmapImpl({
   ...props
 }: HeatmapProps) {
   const imageUrl = typeof image === 'string' ? image : image.src;
-  const [processedStateImage, setProcessedStateImage] = useState<string>(transparentPixel);
-
-  let processedImage: string;
-
-  // toProcessedHeatmap expects the document object to exist. This prevents SSR issues during builds.
-  if (suspendWhenProcessingImage && typeof window !== 'undefined' && imageUrl) {
-    processedImage = suspend(
-      (): Promise<string> => toProcessedHeatmap(imageUrl).then((result) => URL.createObjectURL(result.blob)),
-      [imageUrl, 'heatmap']
-    );
-  } else {
-    processedImage = processedStateImage;
-  }
-
-  useLayoutEffect(() => {
-    if (suspendWhenProcessingImage) {
-      // Skip doing work in the effect as it's been handled by suspense.
-      return;
-    }
-
-    if (!imageUrl) {
-      setProcessedStateImage(transparentPixel);
-      return;
-    }
-
-    let url: string;
-    let current = true;
-
-    toProcessedHeatmap(imageUrl).then((result) => {
-      if (current) {
-        url = URL.createObjectURL(result.blob);
-        setProcessedStateImage(url);
-      }
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [imageUrl, suspendWhenProcessingImage]);
+  const processedImage = useProcessedImageUrl(imageUrl, suspendWhenProcessingImage, 'heatmap', processHeatmapImage);
 
   const uniforms = useMemo(
     () => ({

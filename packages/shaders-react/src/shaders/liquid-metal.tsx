@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useState } from 'react';
+import { memo } from 'react';
 import { ShaderMount, type ShaderComponentProps } from '../shader-mount.js';
 import {
   liquidMetalFragmentShader,
@@ -11,8 +11,7 @@ import {
   getShaderColorFromString,
   LiquidMetalShapes,
 } from '@colabby-lab/shaders';
-import { transparentPixel } from '../transparent-pixel.js';
-import { suspend } from '../suspend.js';
+import { useProcessedImageUrl } from '../use-processed-image-url.js';
 
 export interface LiquidMetalProps extends ShaderComponentProps, LiquidMetalParams {
   /**
@@ -107,6 +106,9 @@ export const stripesPreset: LiquidMetalPreset = {
 
 export const liquidMetalPresets: LiquidMetalPreset[] = [defaultPreset, noirPreset, fullScreenPreset, stripesPreset];
 
+const processLiquidMetalImage = (imageUrl: string): Promise<Blob> =>
+  toProcessedLiquidMetal(imageUrl).then((result) => result.pngBlob);
+
 export const LiquidMetal: React.FC<LiquidMetalProps> = memo(function LiquidMetalImpl({
   // Own props
   colorBack = defaultPreset.params.colorBack,
@@ -137,44 +139,12 @@ export const LiquidMetal: React.FC<LiquidMetalProps> = memo(function LiquidMetal
   ...props
 }: LiquidMetalProps) {
   const imageUrl = typeof image === 'string' ? image : image.src;
-  const [processedStateImage, setProcessedStateImage] = useState<string>(transparentPixel);
-
-  let processedImage: string;
-
-  if (suspendWhenProcessingImage && typeof window !== 'undefined' && imageUrl) {
-    processedImage = suspend(
-      (): Promise<string> => toProcessedLiquidMetal(imageUrl).then((result) => URL.createObjectURL(result.pngBlob)),
-      [imageUrl, 'liquid-metal']
-    );
-  } else {
-    processedImage = processedStateImage;
-  }
-
-  useLayoutEffect(() => {
-    if (suspendWhenProcessingImage) {
-      // Skip doing work in the effect as it's been handled by suspense.
-      return;
-    }
-
-    if (!imageUrl) {
-      setProcessedStateImage(transparentPixel);
-      return;
-    }
-
-    let url: string;
-    let current = true;
-
-    toProcessedLiquidMetal(imageUrl).then((result) => {
-      if (current) {
-        url = URL.createObjectURL(result.pngBlob);
-        setProcessedStateImage(url);
-      }
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [imageUrl, suspendWhenProcessingImage]);
+  const processedImage = useProcessedImageUrl(
+    imageUrl,
+    suspendWhenProcessingImage,
+    'liquid-metal',
+    processLiquidMetalImage
+  );
 
   const uniforms = {
     // Own uniforms

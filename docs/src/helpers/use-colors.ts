@@ -41,8 +41,9 @@ export function useColors({ defaultColors, maxColorCount }: UseColorsArgs) {
     const colors: Record<string, { value: string }> = {};
 
     for (let i = 0; i < colorCount; i++) {
+      const colorKey = `color${i + 1}`;
       colors[`color${i + 1}`] = {
-        value: presetColors[i] ? toHsla(presetColors[i]) : `hsla(${(40 * i) % 360}, 60%, 50%, 1)`,
+        value: presetColors[colorKey] ? toHsla(presetColors[colorKey]) : `hsla(${(40 * i) % 360}, 60%, 50%, 1)`,
       };
     }
 

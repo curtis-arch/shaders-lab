@@ -397,9 +397,12 @@ export class ShaderMount {
     if (location) {
       this.gl.uniform1i(location, textureUnit);
 
-      // Calculate and set the aspect ratio uniform
       const aspectRatioUniformName = `${uniformName}AspectRatio`;
-      const aspectRatioLocation = this.uniformLocations[aspectRatioUniformName];
+      let aspectRatioLocation = this.uniformLocations[aspectRatioUniformName];
+      if (aspectRatioLocation === undefined) {
+        aspectRatioLocation = this.gl.getUniformLocation(this.program!, aspectRatioUniformName);
+        this.uniformLocations[aspectRatioUniformName] = aspectRatioLocation;
+      }
       if (aspectRatioLocation) {
         const aspectRatio = image.naturalWidth / image.naturalHeight;
         this.gl.uniform1f(aspectRatioLocation, aspectRatio);

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useState } from 'react';
+import { memo } from 'react';
 import { ShaderMount, type ShaderComponentProps } from '../shader-mount.js';
 import { colorPropsAreEqual } from '../color-props-are-equal.js';
 import {
@@ -12,8 +12,7 @@ import {
   getShaderColorFromString,
   GemSmokeShapes,
 } from '@colabby-lab/shaders';
-import { transparentPixel } from '../transparent-pixel.js';
-import { suspend } from '../suspend.js';
+import { useProcessedImageUrl } from '../use-processed-image-url.js';
 
 export interface GemSmokeProps extends ShaderComponentProps, GemSmokeParams {
   /**
@@ -110,6 +109,9 @@ export const infraredPreset: GemSmokePreset = {
 
 export const gemSmokePresets: GemSmokePreset[] = [defaultPreset, firePreset, fluorescentPreset, infraredPreset];
 
+const processGemSmokeImage = (imageUrl: string): Promise<Blob> =>
+  toProcessedGemSmoke(imageUrl).then((result) => result.pngBlob);
+
 export const GemSmoke: React.FC<GemSmokeProps> = memo(function GemSmokeImpl({
   // Own props
   colorBack = defaultPreset.params.colorBack,
@@ -141,44 +143,7 @@ export const GemSmoke: React.FC<GemSmokeProps> = memo(function GemSmokeImpl({
   ...props
 }: GemSmokeProps) {
   const imageUrl = typeof image === 'string' ? image : image.src;
-  const [processedStateImage, setProcessedStateImage] = useState<string>(transparentPixel);
-
-  let processedImage: string;
-
-  if (suspendWhenProcessingImage && typeof window !== 'undefined' && imageUrl) {
-    processedImage = suspend(
-      (): Promise<string> => toProcessedGemSmoke(imageUrl).then((result) => URL.createObjectURL(result.pngBlob)),
-      [imageUrl, 'gemSmoke']
-    );
-  } else {
-    processedImage = processedStateImage;
-  }
-
-  useLayoutEffect(() => {
-    if (suspendWhenProcessingImage) {
-      // Skip doing work in the effect as it's been handled by suspense.
-      return;
-    }
-
-    if (!imageUrl) {
-      setProcessedStateImage(transparentPixel);
-      return;
-    }
-
-    let url: string;
-    let current = true;
-
-    toProcessedGemSmoke(imageUrl).then((result) => {
-      if (current) {
-        url = URL.createObjectURL(result.pngBlob);
-        setProcessedStateImage(url);
-      }
-    });
-
-    return () => {
-      current = false;
-    };
-  }, [imageUrl, suspendWhenProcessingImage]);
+  const processedImage = useProcessedImageUrl(imageUrl, suspendWhenProcessingImage, 'gemSmoke', processGemSmokeImage);
 
   const uniforms = {
     // Own uniforms
