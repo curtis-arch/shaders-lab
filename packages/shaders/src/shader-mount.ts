@@ -74,11 +74,15 @@ export class ShaderMount {
     this.ownerDocument = parentElement.ownerDocument;
     this.ownerWindow = this.ownerDocument.defaultView ?? window;
 
+    const hadShaderAttribute = this.parentElement.hasAttribute('data-shader');
+    let insertedStyleElement: HTMLStyleElement | null = null;
+
     if (!this.ownerDocument.querySelector('style[data-shader]')) {
       const styleElement = this.ownerDocument.createElement('style');
       styleElement.innerHTML = defaultStyle;
       styleElement.setAttribute('data-shader', '');
       this.ownerDocument.head.prepend(styleElement);
+      insertedStyleElement = styleElement;
     }
 
     // Create the canvas element and mount it into the provided element
@@ -95,38 +99,81 @@ export class ShaderMount {
 
     const gl = canvasElement.getContext('webgl2', webGlContextAttributes);
     if (!gl) {
+      canvasElement.remove();
+      insertedStyleElement?.remove();
       throw new Error('Collab.ly Lab: WebGL is not supported in this browser');
     }
     this.gl = gl;
 
-    this.initProgram();
-    this.setupPositionAttribute();
-    // Grab the locations of the uniforms in the fragment shader
-    this.setupUniforms();
-    // Put the user provided values into the uniforms
-    this.setUniformValues(this.providedUniforms);
-    // Set up the resize observer to handle window resizing and set u_resolution
-    this.setupResizeObserver();
-    // Set up the visual viewport change listener to handle zoom changes (pinch zoom and classic browser zoom)
-    this.ownerWindow.visualViewport?.addEventListener('resize', this.handleVisualViewportChange);
+    try {
+      this.initProgram();
+      this.setupPositionAttribute();
+      // Grab the locations of the uniforms in the fragment shader
+      this.setupUniforms();
+      // Put the user provided values into the uniforms
+      this.setUniformValues(this.providedUniforms);
+      // Set up the resize observer to handle window resizing and set u_resolution
+      this.setupResizeObserver();
+      // Set up the visual viewport change listener to handle zoom changes (pinch zoom and classic browser zoom)
+      this.ownerWindow.visualViewport?.addEventListener('resize', this.handleVisualViewportChange);
 
-    // Set the animation speed after everything is ready to go
-    this.setSpeed(speed);
+      // Set the animation speed after everything is ready to go
+      this.setSpeed(speed);
 
-    // Mark parent element as shader mount
-    this.parentElement.setAttribute('data-shader', '');
+      // Mark parent element as shader mount
+      this.parentElement.setAttribute('data-shader', '');
 
-    // Add the shaderMount instance to the div mount element to make it easily accessible
-    this.parentElement.shaderMount = this;
+      // Add the shaderMount instance to the div mount element to make it easily accessible
+      this.parentElement.shaderMount = this;
 
-    // Listen for document visibility changes to pause the shader when the tab is hidden
-    this.ownerDocument.addEventListener('visibilitychange', this.handleDocumentVisibilityChange);
+      // Listen for document visibility changes to pause the shader when the tab is hidden
+      this.ownerDocument.addEventListener('visibilitychange', this.handleDocumentVisibilityChange);
+    } catch (error) {
+      this.cleanupFailedInitialization(insertedStyleElement, hadShaderAttribute);
+      throw error;
+    }
   }
 
   private initProgram = () => {
     const program = createProgram(this.gl, vertexShaderSource, this.fragmentShader);
-    if (!program) return;
+    if (!program) {
+      throw new Error('Collab.ly Lab: failed to initialize shader program');
+    }
     this.program = program;
+  };
+
+  private cleanupFailedInitialization = (
+    insertedStyleElement: HTMLStyleElement | null,
+    hadShaderAttribute: boolean
+  ): void => {
+    this.hasBeenDisposed = true;
+
+    if (this.rafId !== null) {
+      this.ownerWindow.cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+
+    this.resizeObserver?.disconnect();
+    this.resizeObserver = null;
+    this.ownerWindow.visualViewport?.removeEventListener('resize', this.handleVisualViewportChange);
+    this.ownerDocument.removeEventListener('visibilitychange', this.handleDocumentVisibilityChange);
+
+    this.textures.forEach((texture) => {
+      this.gl.deleteTexture(texture);
+    });
+    this.textures.clear();
+
+    if (this.program) {
+      this.gl.deleteProgram(this.program);
+      this.program = null;
+    }
+
+    this.canvasElement.remove();
+    if (!hadShaderAttribute) {
+      this.parentElement.removeAttribute('data-shader');
+    }
+    delete this.parentElement.shaderMount;
+    insertedStyleElement?.remove();
   };
 
   private setupPositionAttribute = () => {
@@ -655,10 +702,18 @@ function createProgram(
   const vertexShader = createShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
   const fragmentShader = createShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
 
-  if (!vertexShader || !fragmentShader) return null;
+  if (!vertexShader || !fragmentShader) {
+    if (vertexShader) gl.deleteShader(vertexShader);
+    if (fragmentShader) gl.deleteShader(fragmentShader);
+    return null;
+  }
 
   const program = gl.createProgram();
-  if (!program) return null;
+  if (!program) {
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    return null;
+  }
 
   gl.attachShader(program, vertexShader);
   gl.attachShader(program, fragmentShader);

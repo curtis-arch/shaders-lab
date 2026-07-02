@@ -98,15 +98,22 @@ export function useProcessedImageUrl(
     }
 
     let current = true;
+    clearProcessedImageUrl();
 
-    processImage(imageUrl).then((blob) => {
-      const nextUrl = URL.createObjectURL(blob);
-      if (current) {
-        replaceProcessedImageUrl(nextUrl);
-      } else {
-        URL.revokeObjectURL(nextUrl);
-      }
-    });
+    processImage(imageUrl)
+      .then((blob) => {
+        const nextUrl = URL.createObjectURL(blob);
+        if (current) {
+          replaceProcessedImageUrl(nextUrl);
+        } else {
+          URL.revokeObjectURL(nextUrl);
+        }
+      })
+      .catch(() => {
+        if (current) {
+          clearProcessedImageUrl();
+        }
+      });
 
     return () => {
       current = false;
