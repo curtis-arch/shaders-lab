@@ -145,10 +145,12 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
 
     // Initialize the ShaderMountVanilla
     useEffect(() => {
+      let isStale = false;
+
       const initShader = async () => {
         const uniforms = await processUniforms(uniformsProp);
 
-        if (divRef.current && !shaderMountRef.current) {
+        if (!isStale && divRef.current && !shaderMountRef.current) {
           shaderMountRef.current = new ShaderMountVanilla(
             divRef.current,
             fragmentShader,
@@ -168,6 +170,7 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
       initShader();
 
       return () => {
+        isStale = true;
         shaderMountRef.current?.dispose();
         shaderMountRef.current = null;
       };

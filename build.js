@@ -47,5 +47,5 @@ async function build(packageDir) {
   console.log(`Built ${outDir}/index.js`);
 }
 
-build('packages/shaders');
-build('packages/shaders-react');
+await build('packages/shaders');
+await build('packages/shaders-react');
