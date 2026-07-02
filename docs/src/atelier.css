@@ -1,0 +1,987 @@
+/*
+ * Collab.ly Lab — Atelier design system (shared)
+ * ---------------------------------------------------------------------------
+ * The approved V1 "Atelier Spec Sheet" direction, promoted from a one-off
+ * prototype (/experiment/v1) into the real product system. Every shader detail
+ * page, the homepage index, and the /experiment/v1 prototype all draw from
+ * this single stylesheet.
+ *
+ * Concept: an optical-instrument specimen catalogue. Precise hairlines,
+ * registration crop marks, numbered sections, compact spec grids. The live
+ * shader is always "the plate".
+ *
+ * Type: refined system serif for display, monospace for every piece of
+ * editorial scaffolding. No web fonts loaded — the serif/mono pairing is the
+ * requested character.
+ *
+ * Palette: cool alabaster paper + near-black ink + a single deep pine-teal
+ * accent. Deliberately cool — no brown/sepia/cream/espresso. No background
+ * gradients, no decorative blobs — flat paper with a whisper of grain.
+ * Light mode only.
+ * ---------------------------------------------------------------------------
+ */
+
+.atelier {
+  /* Type */
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Roboto Mono', Menlo, Consolas, monospace;
+
+  /* Cool paper palette — no warm tones */
+  --paper: #eceeeb;
+  --paper-raised: #f6f7f4;
+  --paper-sunken: #e4e7e2;
+  --ink: #14171a;
+  --ink-soft: #4c534f;
+  --ink-faint: #838a85;
+  --hair: #cfd4ce;
+  --hair-strong: #b7bdb6;
+  --accent: #1f4a41; /* deep pine-teal */
+  --accent-soft: #43756a;
+  --accent-tint: #e0e8e3;
+
+  /* Motion — strong custom curves (Emil), all UI transitions <300ms */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Sticky compact header height, used to offset sticky rails below it */
+  --topbar-h: 52px;
+
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* faint paper grain — flat, not a gradient */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+}
+
+.atelier ::selection {
+  background-color: var(--accent-tint);
+}
+
+.atelier-shell {
+  /* Full-viewport width — no narrow centered column. Inner content elements
+     carry their own reading widths so long-form text stays legible. */
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 64px) 120px;
+}
+
+/* ── Sticky compact header ────────────────────────────────────────────────
+   The big masthead + titlebar distilled: on scroll it slides in as a fixed
+   bar with the wordmark, current shader name, and right-side actions. Fixed
+   (not sticky) so it reserves no space and never shifts layout. */
+.atelier-topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  height: var(--topbar-h);
+  background-color: color-mix(in oklab, var(--paper-raised) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  border-bottom: 1px solid var(--hair);
+  /* hidden above the fold until condensed */
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 240ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+  will-change: transform;
+}
+.atelier-topbar[data-show='true'] {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+.atelier-topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 0 clamp(16px, 4vw, 64px);
+  font-family: var(--font-mono);
+}
+.atelier-topbar__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: color 0.16s ease;
+}
+.atelier-topbar__mark:hover {
+  color: var(--accent);
+}
+.atelier-topbar__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.atelier-topbar__sep {
+  flex: none;
+  width: 1px;
+  height: 15px;
+  background: var(--hair-strong);
+}
+.atelier-topbar__shader {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.atelier-topbar__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.atelier-topbar__meta {
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .atelier-topbar__meta {
+    display: none;
+  }
+}
+
+/* ── Masthead ─────────────────────────────────────────────────────────── */
+.atelier-masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0 14px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.atelier-masthead a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+.atelier-masthead a:hover {
+  color: var(--accent);
+}
+.atelier-masthead__mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.atelier-masthead__dot {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.atelier-masthead__meta {
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .atelier-masthead__meta {
+    display: none;
+  }
+}
+
+/* ── Title line ───────────────────────────────────────────────────────── */
+.atelier-titlebar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 40px 0 26px;
+}
+.atelier-titlebar__lead {
+  min-width: 0;
+}
+.atelier-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+.atelier-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(40px, 7vw, 78px);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  font-feature-settings: 'liga' 1, 'kern' 1;
+  text-wrap: balance;
+}
+.atelier-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.atelier-lede {
+  margin-top: 18px;
+  max-width: 46ch;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.atelier-titlebar__meta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.9;
+  color: var(--ink-faint);
+  text-align: right;
+  white-space: nowrap;
+}
+.atelier-titlebar__meta b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ── Pressable mono control (copy link, cycle, etc.) ──────────────────── */
+.atelier-copylink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-raised);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.12s var(--ease-out);
+}
+.atelier-titlebar__meta .atelier-copylink {
+  margin-top: 12px;
+}
+.atelier-copylink:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.atelier-copylink:active {
+  background: var(--accent-tint);
+  transform: scale(0.97);
+}
+/* compact variant used in the sticky topbar */
+.atelier-copylink--sm {
+  padding: 5px 10px;
+  font-size: 10.5px;
+}
+
+/* ── Shader stage (the specimen plate) ────────────────────────────────── */
+.atelier-stage {
+  position: relative;
+  border: 1px solid var(--ink);
+  background: var(--paper-sunken);
+  padding: 14px;
+}
+.atelier-stage__index {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  z-index: 2;
+  padding: 5px 11px;
+  background: var(--ink);
+  color: var(--paper-raised);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.atelier-stage__canvas {
+  position: relative;
+  display: flex;
+  aspect-ratio: 16 / 9;
+  /* Keep the plate from outgrowing the viewport so the controls beside it stay
+     in view. Width follows the column; height is clamped and the shader
+     letterboxes gracefully. */
+  max-height: calc(100dvh - 240px);
+  overflow: hidden;
+  background: #000;
+}
+/* alt-drag resize affordance on the inner canvas host */
+.atelier-stage__resize {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.atelier-stage__resize[data-resizable='true'],
+.atelier-stage__resize[style*='width'] {
+  resize: both;
+}
+/* size the shader whether it is a direct child (prototype) or wrapped in the
+   resize host (shared ShaderContainer) */
+.atelier-stage__canvas > *,
+.atelier-stage__canvas > * > * {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+}
+/* registration crop marks at the plate corners */
+.atelier-stage__crop {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  z-index: 3;
+  pointer-events: none;
+  border-color: var(--ink);
+}
+.atelier-stage__crop--tl { top: 3px; left: 3px; border-top: 1px solid; border-left: 1px solid; }
+.atelier-stage__crop--tr { top: 3px; right: 3px; border-top: 1px solid; border-right: 1px solid; }
+.atelier-stage__crop--bl { bottom: 3px; left: 3px; border-bottom: 1px solid; border-left: 1px solid; }
+.atelier-stage__crop--br { bottom: 3px; right: 3px; border-bottom: 1px solid; border-right: 1px solid; }
+
+@media (max-width: 640px) {
+  .atelier-stage__canvas { aspect-ratio: 3 / 2; }
+}
+
+/* caption strip under the plate */
+.atelier-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.atelier-caption button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border-bottom: 1px solid var(--accent-tint);
+  transition: border-color 0.16s ease;
+}
+.atelier-caption button:hover { border-bottom-color: var(--accent); }
+.atelier-caption__tick { color: var(--ink-faint); }
+
+/* ── Workspace — live specimen (left) + control console (right) ────────── */
+.atelier-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 384px);
+  gap: clamp(20px, 3vw, 44px);
+  margin-top: 8px;
+  align-items: start;
+}
+.atelier-workspace__stage {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .atelier-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 680px) {
+  .atelier-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .atelier-stage__canvas {
+    max-height: 52vh;
+  }
+}
+
+/* ── Control console (Leva host) ──────────────────────────────────────── */
+.atelier-console {
+  position: sticky;
+  /* sit just below the compact sticky header once it's condensed */
+  top: calc(var(--topbar-h) + 12px);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - var(--topbar-h) - 24px);
+  border: 1px solid var(--ink);
+  background: var(--paper-raised);
+}
+.atelier-console__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.atelier-console__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.atelier-console__bar span:last-child { color: var(--accent); }
+
+@media (max-width: 680px) {
+  .atelier-console {
+    position: static;
+    max-height: none;
+  }
+  .atelier-console__scroll {
+    overflow-y: visible;
+  }
+}
+
+/* preset chips (used by the /experiment/v1 prototype console) */
+.atelier-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 14px;
+  border-bottom: 1px solid var(--hair);
+}
+.atelier-preset {
+  padding: 6px 11px;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background 0.16s ease,
+    transform 0.12s var(--ease-out);
+}
+.atelier-preset:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.atelier-preset:active {
+  transform: scale(0.97);
+}
+.atelier-preset[data-active='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper-raised);
+}
+
+.atelier-console__leva {
+  padding: 8px 4px 10px;
+}
+.atelier-console__leva [data-leva-container] > * {
+  background-color: transparent !important;
+}
+.atelier-leva-label {
+  padding: 0 14px 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ── Body — spec sheet ────────────────────────────────────────────────── */
+/* Prototype (/experiment/v1) uses a 2-column masonry read. */
+.atelier-body {
+  margin-top: clamp(56px, 6vw, 88px);
+  column-gap: clamp(40px, 5vw, 96px);
+}
+@media (min-width: 1100px) {
+  .atelier-body {
+    columns: 2;
+  }
+  .atelier-body .atelier-section {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+  }
+}
+
+/* Shared shader-detail body: full-width stacked sections (tables need room). */
+.atelier-sheet {
+  margin-top: clamp(48px, 5vw, 80px);
+  border-top: 1px solid var(--hair);
+  padding-top: clamp(32px, 4vw, 48px);
+}
+.atelier-sheet__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 64px);
+}
+@media (min-width: 1000px) {
+  /* description + specimen readout share a row; everything else spans full */
+  .atelier-sheet__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .atelier-sheet__span {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ── Section shell ────────────────────────────────────────────────────── */
+.atelier-section { margin-bottom: 56px; }
+.atelier-body .atelier-section:last-child { margin-bottom: 0; }
+.atelier-sheet .atelier-section { margin-bottom: 0; }
+.atelier-section__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--hair);
+}
+.atelier-section__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+}
+.atelier-section__title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+}
+.atelier-section__title-mono {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.atelier-prose {
+  max-width: 64ch;
+  color: var(--ink-soft);
+  font-size: 16.5px;
+  line-height: 1.62;
+  text-wrap: pretty;
+}
+.atelier-prose + .atelier-prose { margin-top: 14px; }
+.atelier-prose a { color: var(--accent); text-underline-offset: 3px; }
+
+/* ── Spec grid (dotted-leader key/value rows) ─────────────────────────── */
+.atelier-spec {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 52px);
+}
+@media (max-width: 560px) {
+  .atelier-spec { grid-template-columns: minmax(0, 1fr); }
+}
+.atelier-spec__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+.atelier-spec__key {
+  color: var(--ink-soft);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.atelier-spec__leader {
+  flex: 1;
+  border-bottom: 1px dotted var(--hair-strong);
+  transform: translateY(-3px);
+  min-width: 12px;
+}
+.atelier-spec__val {
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.atelier-spec__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid var(--hair-strong);
+  transform: translateY(1px);
+}
+
+/* ── Code block ───────────────────────────────────────────────────────── */
+.atelier-code {
+  position: relative;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-raised);
+}
+.atelier-code__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.atelier-code pre {
+  margin: 0;
+  padding: 18px 16px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre;
+}
+.atelier-code__copy {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  color: var(--ink-soft);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.12s var(--ease-out);
+}
+.atelier-code__copy:hover { color: var(--accent); }
+.atelier-code__copy:active { transform: scale(0.97); }
+
+/* ── Props table ──────────────────────────────────────────────────────── */
+.atelier-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--hair-strong);
+}
+.atelier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.atelier-table thead th {
+  padding: 11px 14px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hair-strong);
+  background: var(--paper-sunken);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.atelier-table tbody td {
+  padding: 12px 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hair);
+}
+.atelier-table tbody tr:last-child td { border-bottom: none; }
+.atelier-table__name {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.atelier-table__desc {
+  color: var(--ink-soft);
+  line-height: 1.5;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.atelier-table__type code,
+.atelier-table__val code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent-soft);
+}
+.atelier-table__val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.atelier-table__sep { color: var(--ink-faint); }
+
+/* ── Colophon ─────────────────────────────────────────────────────────── */
+.atelier-colophon {
+  margin-top: 80px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.atelier-colophon a { color: inherit; text-decoration: none; transition: color 0.16s ease; }
+.atelier-colophon a:hover { color: var(--accent); }
+
+/* ══════════════════════════════════════════════════════════════════════
+   Homepage — Shader Atelier index
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* stat / spec strip under the title */
+.atelier-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-top: 6px;
+  padding: 16px 0 20px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+.atelier-stats b {
+  color: var(--ink);
+  font-weight: 500;
+  margin-left: 6px;
+}
+
+/* category quick-nav */
+.atelier-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0 8px;
+}
+.atelier-nav a {
+  padding: 6px 12px;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.12s var(--ease-out);
+}
+.atelier-nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.atelier-nav a:active {
+  transform: scale(0.97);
+}
+
+/* index category section */
+.atelier-index {
+  margin-top: clamp(48px, 6vw, 88px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 6vw, 80px);
+}
+.atelier-index__section {
+  scroll-margin-top: calc(var(--topbar-h) + 20px);
+}
+.atelier-index__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--hair);
+}
+.atelier-index__num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+.atelier-index__title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -0.01em;
+}
+.atelier-index__count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.atelier-cardgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: clamp(20px, 2.4vw, 36px);
+}
+
+/* index card = a mounted specimen plate */
+.atelier-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  outline: none;
+}
+.atelier-card__plate {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--hair-strong);
+  background: var(--paper-sunken);
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s var(--ease-out);
+}
+.atelier-card:hover .atelier-card__plate,
+.atelier-card:focus-visible .atelier-card__plate {
+  border-color: var(--ink);
+}
+.atelier-card:focus-visible .atelier-card__plate {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.atelier-card__plate[data-pixelated='true'] {
+  image-rendering: pixelated;
+}
+.atelier-card__media,
+.atelier-card__media > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* corner crop marks — surface on hover to echo the specimen plate */
+.atelier-card__crop {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  z-index: 2;
+  pointer-events: none;
+  border-color: var(--paper-raised);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+  mix-blend-mode: difference;
+}
+.atelier-card:hover .atelier-card__crop {
+  opacity: 0.9;
+}
+.atelier-card__crop--tl { top: 6px; left: 6px; border-top: 1px solid; border-left: 1px solid; }
+.atelier-card__crop--br { bottom: 6px; right: 6px; border-bottom: 1px solid; border-right: 1px solid; }
+
+.atelier-card__foot {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.atelier-card__index {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+  transition: color 0.16s ease;
+}
+.atelier-card:hover .atelier-card__index {
+  color: var(--accent);
+}
+.atelier-card__name {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-transform: capitalize;
+}
+.atelier-card__arrow {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-faint);
+  transform: translateX(-2px);
+  opacity: 0;
+  transition:
+    opacity 0.18s var(--ease-out),
+    transform 0.18s var(--ease-out),
+    color 0.16s ease;
+}
+.atelier-card:hover .atelier-card__arrow {
+  opacity: 1;
+  transform: translateX(0);
+  color: var(--accent);
+}
+
+/* ── Hover-lift only where a real pointer exists (Emil) ───────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .atelier-card:hover .atelier-card__plate {
+    transform: translateY(-2px);
+  }
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .atelier-topbar {
+    transition: opacity 120ms ease;
+    transform: none;
+  }
+  .atelier-topbar[data-show='true'] {
+    transform: none;
+  }
+  .atelier *,
+  .atelier *::before,
+  .atelier *::after {
+    /* keep color/opacity affordances; drop movement */
+    transition-property: color, background-color, border-color, opacity, outline-color;
+  }
+  .atelier-card:hover .atelier-card__plate,
+  .atelier-card:hover .atelier-card__arrow {
+    transform: none;
+  }
+}

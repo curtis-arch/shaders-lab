@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { Suspense } from 'react';
-import './atelier.css';
+// Atelier styles are now part of the shared global system (docs/src/atelier.css,
+// imported in the root layout).
 
 export const metadata: Metadata = {
   title: 'Fluted Glass — Atelier Spec Sheet • Collab.ly Lab',

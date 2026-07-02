@@ -27,6 +27,7 @@ import {
 import { flutedGlassDef } from '@/shader-defs/fluted-glass-def';
 import { commonParams } from '@/shader-defs/common-param-def';
 import { CopyButton } from '@/components/copy-button';
+import { AtelierTopbar } from '@/components/atelier-topbar';
 import { SpecGrid, PropsTable, CodeBlock, buildCode } from './parts';
 
 const { worldWidth, worldHeight, ...defaults } = flutedGlassPresets[0].params;
@@ -128,6 +129,23 @@ const FlutedGlassExperimentV1 = () => {
 
   return (
     <div className="atelier">
+      {/* Sticky compact header — the masthead/titlebar distilled */}
+      <AtelierTopbar
+        label="Fluted Glass"
+        meta="Ref FG-016"
+        showAt={220}
+        actions={
+          <CopyButton
+            className="atelier-copylink atelier-copylink--sm"
+            getText={() => {
+              const href = typeof window !== 'undefined' ? window.location.href : '';
+              return createShaderUrl(params, flutedGlassDef.params, href);
+            }}
+          >
+            copy link
+          </CopyButton>
+        }
+      />
       <div className="atelier-shell">
         {/* Masthead */}
         <header className="atelier-masthead">

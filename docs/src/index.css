@@ -63,7 +63,7 @@
   :root {
     color-scheme: light dark;
     font-size: 16px; /* Always 16px base */
-    background-color: light-dark(var(--color-cream), var(--color-background)); /* Overscroll background */
+    background-color: #eceeeb; /* Atelier paper — overscroll background (light-mode only system) */
   }
 
   body {
