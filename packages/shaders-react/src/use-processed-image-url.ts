@@ -64,7 +64,7 @@ export function useProcessedImageUrl(
       ? (() => {
           const cacheKey: ProcessedImageCacheKey = [imageUrl, suspendKey];
           retainSuspendedProcessedImageCacheKey(cacheKey);
-          return suspend((): Promise<Blob> => processImage(imageUrl), cacheKey);
+          return suspend((): Promise<Blob | null> => processImage(imageUrl).catch(() => null), cacheKey);
         })()
       : null;
 

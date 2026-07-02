@@ -30,6 +30,7 @@ export class ShaderMount {
   private resolutionChanged = true;
   /** Store textures that are provided by the user */
   private textures: Map<string, WebGLTexture> = new Map();
+  private positionBuffer: WebGLBuffer | null = null;
   private minPixelRatio;
   private maxPixelCount;
   private isSafari = isSafari();
@@ -163,6 +164,11 @@ export class ShaderMount {
     });
     this.textures.clear();
 
+    if (this.positionBuffer) {
+      this.gl.deleteBuffer(this.positionBuffer);
+      this.positionBuffer = null;
+    }
+
     if (this.program) {
       this.gl.deleteProgram(this.program);
       this.program = null;
@@ -179,6 +185,11 @@ export class ShaderMount {
   private setupPositionAttribute = () => {
     const positionAttributeLocation = this.gl.getAttribLocation(this.program!, 'a_position');
     const positionBuffer = this.gl.createBuffer();
+    if (!positionBuffer) {
+      throw new Error('Collab.ly Lab: failed to initialize shader position buffer');
+    }
+
+    this.positionBuffer = positionBuffer;
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, positionBuffer);
     const positions = [-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1];
     this.gl.bufferData(this.gl.ARRAY_BUFFER, new Float32Array(positions), this.gl.STATIC_DRAW);
@@ -223,7 +234,15 @@ export class ShaderMount {
 
   private resizeObserver: ResizeObserver | null = null;
   private setupResizeObserver = () => {
-    this.resizeObserver = new ResizeObserver(([entry]) => {
+    const ownerWindow = this.ownerWindow as Window & typeof globalThis;
+    const ResizeObserverCtor =
+      ownerWindow.ResizeObserver ?? (typeof ResizeObserver === 'undefined' ? null : ResizeObserver);
+    if (!ResizeObserverCtor) {
+      throw new Error('Collab.ly Lab: ResizeObserver is not supported in this browser');
+    }
+
+    const resizeObserver = new ResizeObserverCtor((entries: ResizeObserverEntry[]) => {
+      const [entry] = entries;
       if (entry?.borderBoxSize[0]) {
         const physicalPixelSize = entry.devicePixelContentBoxSize?.[0];
 
@@ -240,7 +259,8 @@ export class ShaderMount {
       this.handleResize();
     });
 
-    this.resizeObserver.observe(this.parentElement);
+    this.resizeObserver = resizeObserver;
+    resizeObserver.observe(this.parentElement);
   };
 
   // Visual viewport resize handler, mainly used to react to browser zoom changes.
@@ -371,7 +391,7 @@ export class ShaderMount {
   };
 
   /** Creates a texture from an image and sets it into a uniform value */
-  private setTextureUniform = (uniformName: string, image: HTMLImageElement): void => {
+  private setTextureUniform = (uniformName: string, image: HTMLImageElement): boolean => {
     if (!image.complete) {
       image.addEventListener(
         'load',
@@ -392,17 +412,11 @@ export class ShaderMount {
         },
         { once: true }
       );
-      return;
+      return false;
     }
 
     if (image.naturalWidth === 0) {
       throw new Error(`Collab.ly Lab: image for uniform ${uniformName} must be fully loaded`);
-    }
-
-    // Clean up existing texture if present
-    const existingTexture = this.textures.get(uniformName);
-    if (existingTexture) {
-      this.gl.deleteTexture(existingTexture);
     }
 
     // Get texture unit
@@ -415,6 +429,11 @@ export class ShaderMount {
 
     // Create and set up the new texture
     const texture = this.gl.createTexture();
+    if (texture === null) {
+      console.error('Collab.ly Lab: WebGL error when creating texture');
+      return false;
+    }
+
     this.gl.bindTexture(this.gl.TEXTURE_2D, texture);
 
     // Set texture parameters
@@ -433,9 +452,15 @@ export class ShaderMount {
     }
 
     const error = this.gl.getError();
-    if (error !== this.gl.NO_ERROR || texture === null) {
+    if (error !== this.gl.NO_ERROR) {
       console.error('Collab.ly Lab: WebGL error when uploading texture:', error);
-      return;
+      this.gl.deleteTexture(texture);
+      return false;
+    }
+
+    const existingTexture = this.textures.get(uniformName);
+    if (existingTexture) {
+      this.gl.deleteTexture(existingTexture);
     }
 
     // Store the texture
@@ -457,6 +482,8 @@ export class ShaderMount {
         this.gl.uniform1f(aspectRatioLocation, aspectRatio);
       }
     }
+
+    return true;
   };
 
   /** Utility: recursive equality test for all the uniforms */
@@ -481,8 +508,6 @@ export class ShaderMount {
 
       // Check if the uniform value has changed and, if not, bail early to avoid extra work
       if (this.areUniformValuesEqual(this.uniformCache[key], cacheValue)) return;
-      // Update the uniform cache if we are still here
-      this.uniformCache[key] = cacheValue;
 
       const location = this.uniformLocations[key];
       if (!location) {
@@ -492,7 +517,9 @@ export class ShaderMount {
 
       if (this.isImageElement(value)) {
         // Texture case, requires a good amount of code so it gets its own function:
-        this.setTextureUniform(key, value);
+        if (this.setTextureUniform(key, value)) {
+          this.uniformCache[key] = cacheValue;
+        }
       } else if (Array.isArray(value)) {
         // Array case
         let flatArray: number[] | null = null;
@@ -520,18 +547,23 @@ export class ShaderMount {
         switch (valueLength) {
           case 2:
             this.gl.uniform2fv(location, flatArray);
+            this.uniformCache[key] = cacheValue;
             break;
           case 3:
             this.gl.uniform3fv(location, flatArray);
+            this.uniformCache[key] = cacheValue;
             break;
           case 4:
             this.gl.uniform4fv(location, flatArray);
+            this.uniformCache[key] = cacheValue;
             break;
           case 9:
             this.gl.uniformMatrix3fv(location, false, flatArray);
+            this.uniformCache[key] = cacheValue;
             break;
           case 16:
             this.gl.uniformMatrix4fv(location, false, flatArray);
+            this.uniformCache[key] = cacheValue;
             break;
           default:
             console.warn(`Unsupported uniform array length: ${valueLength}`);
@@ -539,9 +571,11 @@ export class ShaderMount {
       } else if (typeof value === 'number') {
         // Number case, supports floats and ints
         this.gl.uniform1f(location, value);
+        this.uniformCache[key] = cacheValue;
       } else if (typeof value === 'boolean') {
         // Boolean case, supports true and false
         this.gl.uniform1i(location, value ? 1 : 0);
+        this.uniformCache[key] = cacheValue;
       } else {
         // May happen on the server for SSR when undefined images are passed in
         console.warn(`Unsupported uniform type for ${key}: ${typeof value}`);
@@ -636,6 +670,11 @@ export class ShaderMount {
         this.gl.deleteTexture(texture);
       });
       this.textures.clear();
+
+      if (this.positionBuffer) {
+        this.gl.deleteBuffer(this.positionBuffer);
+        this.positionBuffer = null;
+      }
 
       this.gl.deleteProgram(this.program);
       this.program = null;
