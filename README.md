@@ -34,4 +34,4 @@ bun run preview
 
 ## License
 
-The upstream shader library is Apache 2.0. Preserve `LICENSE` and `NOTICE` when redistributing this code.
+This fork is released under the MIT License. See `LICENSE` for details.

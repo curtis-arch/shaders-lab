@@ -1,7 +1,7 @@
 {
   "name": "@colabby-lab/shaders-react",
   "version": "0.0.76",
-  "license": "SEE LICENSE IN https://github.com/curtis-arch/shaders-lab/blob/main/LICENSE",
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.js",
