@@ -165,129 +165,134 @@ const FlutedGlassExperimentV1 = () => {
           </div>
         </section>
 
-        {/* Specimen plate — first-viewport signal */}
-        <section className="atelier-stage">
-          <span className="atelier-stage__index">Fig. 01 — Live Specimen</span>
-          <span className="atelier-stage__crop atelier-stage__crop--tl" />
-          <span className="atelier-stage__crop atelier-stage__crop--tr" />
-          <span className="atelier-stage__crop atelier-stage__crop--bl" />
-          <span className="atelier-stage__crop atelier-stage__crop--br" />
-          <div className="atelier-stage__canvas">
-            <FlutedGlass onClick={cycleImage} {...params} image={image} />
-          </div>
-        </section>
-        <div className="atelier-caption">
-          <span>
-            <span className="atelier-caption__tick">↳ </span>
-            Alt-drag an edge to resize the plate ·{' '}
-            <button type="button" onClick={cycleImage}>
-              cycle sample plate
-            </button>
-          </span>
-          <span className="atelier-caption__tick">
-            {activePresetName ? `PRESET · ${activePresetName.toUpperCase()}` : 'PRESET · CUSTOM'}
-          </span>
-        </div>
-
-        {/* Body: spec sheet (left) + control console (right) */}
-        <div className="atelier-body">
-          <div>
-            {/* 01 — Description */}
-            <section className="atelier-section">
-              <div className="atelier-section__head">
-                <span className="atelier-section__num">01</span>
-                <h2 className="atelier-section__title">Description</h2>
+        {/* Workspace — live specimen (left) + control console (right), both in view */}
+        <div className="atelier-workspace">
+          <div className="atelier-workspace__stage">
+            {/* Specimen plate — first-viewport signal */}
+            <section className="atelier-stage">
+              <span className="atelier-stage__index">Fig. 01 — Live Specimen</span>
+              <span className="atelier-stage__crop atelier-stage__crop--tl" />
+              <span className="atelier-stage__crop atelier-stage__crop--tr" />
+              <span className="atelier-stage__crop atelier-stage__crop--bl" />
+              <span className="atelier-stage__crop atelier-stage__crop--br" />
+              <div className="atelier-stage__canvas">
+                <FlutedGlass onClick={cycleImage} {...params} image={image} />
               </div>
-              <p className="atelier-prose">{flutedGlassDef.description}</p>
-              <p className="atelier-prose">
-                The effect samples the source plate through a repeating distortion grid. Adjust the
-                grid geometry, refraction depth, and grain to move between a legible pane and a fully
-                abstracted surface.
-              </p>
             </section>
-
-            {/* 02 — Specimen readout */}
-            <section className="atelier-section">
-              <div className="atelier-section__head">
-                <span className="atelier-section__num">02</span>
-                <h2 className="atelier-section__title-mono">Specimen Readout</h2>
-              </div>
-              <SpecGrid currentParams={params} />
-            </section>
-
-            {/* 03 — Reference implementation */}
-            <section className="atelier-section">
-              <div className="atelier-section__head">
-                <span className="atelier-section__num">03</span>
-                <h2 className="atelier-section__title-mono">Reference</h2>
-              </div>
-              <CodeBlock code={code} />
-            </section>
-
-            {/* 04 — Shader props */}
-            <section className="atelier-section">
-              <div className="atelier-section__head">
-                <span className="atelier-section__num">04</span>
-                <h2 className="atelier-section__title">Shader Props</h2>
-              </div>
-              <PropsTable params={shaderProps} />
-            </section>
-
-            {/* 05 — Common props */}
-            <section className="atelier-section">
-              <div className="atelier-section__head">
-                <span className="atelier-section__num">05</span>
-                <h2 className="atelier-section__title">Common Props</h2>
-              </div>
-              <PropsTable params={commonProps} />
-            </section>
+            <div className="atelier-caption">
+              <span>
+                <span className="atelier-caption__tick">↳ </span>
+                Alt-drag an edge to resize the plate ·{' '}
+                <button type="button" onClick={cycleImage}>
+                  cycle sample plate
+                </button>
+              </span>
+              <span className="atelier-caption__tick">
+                {activePresetName ? `PRESET · ${activePresetName.toUpperCase()}` : 'PRESET · CUSTOM'}
+              </span>
+            </div>
           </div>
 
-          {/* Control console */}
+          {/* Control console — sticky right rail, scrolls internally to stay in view */}
           <aside className="atelier-console">
             <div className="atelier-console__bar">
               <span>Control Console</span>
               <span>Live</span>
             </div>
-            <div className="atelier-presets">
-              {flutedGlassPresets.map((preset) => (
-                <button
-                  key={preset.name}
-                  type="button"
-                  className="atelier-preset"
-                  data-active={activePresetName === preset.name}
-                  onClick={() => applyPreset(preset.params)}
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-            <div className="atelier-console__leva">
-              <div className="atelier-leva-label">Parameters</div>
-              <div data-leva-container>
-                <Leva
-                  fill
-                  flat
-                  hideCopyButton
-                  titleBar={false}
-                  theme={{
-                    fonts: { mono: 'var(--font-mono)' },
-                    colors: {
-                      elevation1: 'var(--hair)',
-                      elevation2: 'transparent',
-                      elevation3: 'var(--paper-sunken)',
-                      accent1: 'var(--accent)',
-                      accent2: 'var(--hair-strong)',
-                      accent3: 'var(--accent)',
-                      highlight2: 'var(--ink)',
-                      folderTextColor: 'var(--ink-soft)',
-                    },
-                    sizes: { folderTitleHeight: '28px', numberInputMinWidth: '7ch' },
-                  }}
-                />
+            <div className="atelier-console__scroll">
+              <div className="atelier-presets">
+                {flutedGlassPresets.map((preset) => (
+                  <button
+                    key={preset.name}
+                    type="button"
+                    className="atelier-preset"
+                    data-active={activePresetName === preset.name}
+                    onClick={() => applyPreset(preset.params)}
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+              <div className="atelier-console__leva">
+                <div className="atelier-leva-label">Parameters</div>
+                <div data-leva-container>
+                  <Leva
+                    fill
+                    flat
+                    hideCopyButton
+                    titleBar={false}
+                    theme={{
+                      fonts: { mono: 'var(--font-mono)' },
+                      colors: {
+                        elevation1: 'var(--hair)',
+                        elevation2: 'transparent',
+                        elevation3: 'var(--paper-sunken)',
+                        accent1: 'var(--accent)',
+                        accent2: 'var(--hair-strong)',
+                        accent3: 'var(--accent)',
+                        highlight2: 'var(--ink)',
+                        folderTextColor: 'var(--ink-soft)',
+                      },
+                      sizes: { folderTitleHeight: '28px', numberInputMinWidth: '7ch' },
+                    }}
+                  />
+                </div>
               </div>
             </div>
           </aside>
+        </div>
+
+        {/* Body — spec sheet, full width */}
+        <div className="atelier-body">
+          {/* 01 — Description */}
+          <section className="atelier-section">
+            <div className="atelier-section__head">
+              <span className="atelier-section__num">01</span>
+              <h2 className="atelier-section__title">Description</h2>
+            </div>
+            <p className="atelier-prose">{flutedGlassDef.description}</p>
+            <p className="atelier-prose">
+              The effect samples the source plate through a repeating distortion grid. Adjust the
+              grid geometry, refraction depth, and grain to move between a legible pane and a fully
+              abstracted surface.
+            </p>
+          </section>
+
+          {/* 02 — Specimen readout */}
+          <section className="atelier-section">
+            <div className="atelier-section__head">
+              <span className="atelier-section__num">02</span>
+              <h2 className="atelier-section__title-mono">Specimen Readout</h2>
+            </div>
+            <SpecGrid currentParams={params} />
+          </section>
+
+          {/* 03 — Reference implementation */}
+          <section className="atelier-section">
+            <div className="atelier-section__head">
+              <span className="atelier-section__num">03</span>
+              <h2 className="atelier-section__title-mono">Reference</h2>
+            </div>
+            <CodeBlock code={code} />
+          </section>
+
+          {/* 04 — Shader props */}
+          <section className="atelier-section">
+            <div className="atelier-section__head">
+              <span className="atelier-section__num">04</span>
+              <h2 className="atelier-section__title">Shader Props</h2>
+            </div>
+            <PropsTable params={shaderProps} />
+          </section>
+
+          {/* 05 — Common props */}
+          <section className="atelier-section">
+            <div className="atelier-section__head">
+              <span className="atelier-section__num">05</span>
+              <h2 className="atelier-section__title">Common Props</h2>
+            </div>
+            <PropsTable params={commonProps} />
+          </section>
         </div>
 
         <footer className="atelier-colophon">
