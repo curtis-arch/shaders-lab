@@ -4,7 +4,6 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { HomeShaderConfig, homeThumbnails } from './home-thumbnails';
-import { GithubIcon } from '@/icons';
 import { CopyButton } from '@/components/copy-button';
 import { Logo } from '@/components/logo';
 
@@ -15,18 +14,9 @@ export default function Home() {
         <div className="mb-64 flex w-full items-center justify-between sm:mb-48 md:mb-32">
           <Link
             className="-mx-6 flex px-6 outline-0 outline-offset-2 outline-focus focus-visible:rounded-sm focus-visible:outline-2"
-            href="https://paper.design/"
-            target="_blank"
+            href="/"
           >
             <Logo />
-          </Link>
-
-          <Link
-            className="flex outline-0 outline-offset-4 outline-focus focus-visible:rounded-full focus-visible:outline-2"
-            href="https://github.com/paper-design/shaders"
-            target="_blank"
-          >
-            <GithubIcon className="size-28" />
           </Link>
         </div>
 
@@ -35,19 +25,19 @@ export default function Home() {
             className="text-3xl font-light lowercase xs:text-4xl"
             style={{ fontFeatureSettings: '"ss01"', wordSpacing: '0.1em' }}
           >
-            Paper Shaders
+            Collab.ly Lab
           </h1>
-          <p className="max-w-256 text-lg text-current/70">ultra fast zero-dependency shaders for your designs</p>
+          <p className="max-w-320 text-lg text-current/70">internal shader playground for Collab.ly experiments</p>
         </div>
 
         <div className="mx-auto mt-20 flex h-48 w-fit max-w-full items-center rounded-lg border border-current/20 bg-white font-mono text-sm text-nowrap sm:text-base dark:bg-[#111]">
           <div className="no-scrollbar flex h-full w-full items-center overflow-x-scroll overscroll-y-none px-16">
-            npm i @paper-design/shaders-react
+            npm i @colabby-lab/shaders-react
           </div>
           <div className="h-full shrink-0 border-l border-current/20" />
           <CopyButton
             className="hidden h-full w-48 shrink-0 items-center justify-center rounded-r-[inherit] outline-0 outline-focus focus-visible:outline-2 xs:flex"
-            getText={() => 'npm i @paper-design/shaders-react'}
+            getText={() => 'npm i @colabby-lab/shaders-react'}
           />
         </div>
       </div>

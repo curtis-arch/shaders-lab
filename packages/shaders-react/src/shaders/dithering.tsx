@@ -10,8 +10,8 @@ import {
   defaultPatternSizing,
   defaultObjectSizing,
   DitheringTypes,
-} from '@paper-design/shaders';
-import { DitheringShapes } from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
+import { DitheringShapes } from '@colabby-lab/shaders';
 
 export interface DitheringProps extends ShaderComponentProps, DitheringParams {
   /** @deprecated use `size` instead */

@@ -9,7 +9,7 @@ import {
   type PerlinNoiseParams,
   type PerlinNoiseUniforms,
   type ShaderPreset,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 
 export interface PerlinNoiseProps extends ShaderComponentProps, PerlinNoiseParams {}
 

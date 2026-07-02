@@ -1,12 +1,9 @@
 {
-  "name": "@paper-design/shaders",
+  "name": "@colabby-lab/shaders",
   "version": "0.0.76",
-  "license": "SEE LICENSE IN https://github.com/paper-design/shaders/blob/main/LICENSE",
+  "license": "SEE LICENSE IN https://github.com/curtis-arch/shaders-lab/blob/main/LICENSE",
   "type": "module",
   "sideEffects": false,
-  "publishConfig": {
-    "access": "public"
-  },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

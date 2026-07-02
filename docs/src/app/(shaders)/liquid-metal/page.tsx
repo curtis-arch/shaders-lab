@@ -1,12 +1,12 @@
 'use client';
 
-import { LiquidMetal, liquidMetalPresets } from '@paper-design/shaders-react';
+import { LiquidMetal, liquidMetalPresets } from '@colabby-lab/shaders-react';
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';
 import { cleanUpLevaParams } from '@/helpers/clean-up-leva-params';
-import { LiquidMetalShapes, LiquidMetalShape } from '@paper-design/shaders';
-import { ShaderFit } from '@paper-design/shaders';
+import { LiquidMetalShapes, LiquidMetalShape } from '@colabby-lab/shaders';
+import { ShaderFit } from '@colabby-lab/shaders';
 import { levaDeleteImageButton, levaImageButton } from '@/helpers/leva-image-button';
 import { useState, Suspense } from 'react';
 import { ShaderDetails } from '@/components/shader-details';

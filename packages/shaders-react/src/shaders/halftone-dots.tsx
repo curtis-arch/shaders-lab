@@ -11,7 +11,7 @@ import {
   type ImageShaderPreset,
   HalftoneDotsTypes,
   HalftoneDotsGrids,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 
 export interface HalftoneDotsProps extends ShaderComponentProps, HalftoneDotsParams {}
 

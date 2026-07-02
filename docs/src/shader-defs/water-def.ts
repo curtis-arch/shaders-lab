@@ -1,4 +1,4 @@
-import { waterPresets } from '@paper-design/shaders-react';
+import { waterPresets } from '@colabby-lab/shaders-react';
 import type { ShaderDef } from './shader-def-types';
 import { animatedImageCommonParams } from './common-param-def';
 

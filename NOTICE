@@ -1,5 +1,4 @@
-Paper Shaders
-Copyright 2026 Paper
+Collab.ly Lab
 
-Powered by Paper Shaders:
-https://shaders.paper.design
+This repository is an internal Collab.ly Lab fork of shader code by Lost Coast Labs, Inc.
+See LICENSE for Apache 2.0 terms that apply to the upstream shader code.

@@ -11,7 +11,7 @@ import {
   defaultPatternSizing,
   defaultObjectSizing,
   GrainGradientShapes,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 
 export interface GrainGradientProps extends ShaderComponentProps, GrainGradientParams {}
 

@@ -1,7 +1,9 @@
-# @paper-design/shaders
+# @colabby-lab/shaders
 
-This is the vanilla JS of Paper Shaders. You can also find framework specific wrappers
+Vanilla WebGL shader engine for Collab.ly Lab. The React wrapper in `@colabby-lab/shaders-react` depends on this package.
 
-## Release notes
+Build from the repository root:
 
-[View changelog →](https://github.com/paper-design/shaders/blob/main/CHANGELOG.md)
+```sh
+bun run build
+```

@@ -1,6 +1,6 @@
 /**
  * A cut down version of suspend-react.
- * When paper-shaders only supports React 19+ we can use the use hook instead.
+ * When collab-shaders only supports React 19+ we can use the use hook instead.
  */
 
 type Tuple<T = any> = [T] | T[];

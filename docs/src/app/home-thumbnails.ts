@@ -86,7 +86,7 @@ import {
   halftoneCmykPresets,
   GemSmoke,
   gemSmokePresets,
-} from '@paper-design/shaders-react';
+} from '@colabby-lab/shaders-react';
 import { StaticImageData } from 'next/image';
 
 export type HomeShaderConfig = {

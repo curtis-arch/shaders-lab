@@ -1,6 +1,6 @@
 'use client';
 
-import { HalftoneDots, halftoneDotsPresets } from '@paper-design/shaders-react';
+import { HalftoneDots, halftoneDotsPresets } from '@colabby-lab/shaders-react';
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';
@@ -11,7 +11,7 @@ import {
   HalftoneDotsGrid,
   HalftoneDotsGrids,
   ShaderFit,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 import { levaImageButton } from '@/helpers/leva-image-button';
 import { useState, useEffect, useCallback } from 'react';
 import { toHsla } from '@/helpers/color-utils';

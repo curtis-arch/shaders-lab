@@ -4,10 +4,10 @@ import { useEffect, useRef, forwardRef, useState } from 'react';
 import {
   ShaderMount as ShaderMountVanilla,
   emptyPixel,
-  type PaperShaderElement,
+  type ShaderElement,
   type ShaderMotionParams,
   type ShaderMountUniforms,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 import { useMergeRefs } from './use-merge-refs.js';
 import { setMinImageSize } from './set-min-image-size.js';
 
@@ -22,7 +22,7 @@ interface ShaderMountUniformsReact {
 }
 
 export interface ShaderMountProps extends Omit<React.ComponentProps<'div'>, 'color' | 'ref'>, ShaderMotionParams {
-  ref?: React.Ref<PaperShaderElement>;
+  ref?: React.Ref<ShaderElement>;
   fragmentShader: string;
   uniforms: ShaderMountUniformsReact;
   mipmaps?: string[];
@@ -37,7 +37,7 @@ export interface ShaderMountProps extends Omit<React.ComponentProps<'div'>, 'col
 }
 
 export interface ShaderComponentProps extends Omit<React.ComponentProps<'div'>, 'color' | 'ref'> {
-  ref?: React.Ref<PaperShaderElement>;
+  ref?: React.Ref<ShaderElement>;
   minPixelRatio?: number;
   maxPixelCount?: number;
   webGlContextAttributes?: WebGLContextAttributes;
@@ -120,7 +120,7 @@ async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<
  * A React component that mounts a shader and updates its uniforms as the component's props change
  * If you pass a string as a uniform value, it will be assumed to be a URL and attempted to be loaded as an image
  */
-export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<PaperShaderElement, ShaderMountProps>(
+export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement, ShaderMountProps>(
   function ShaderMountImpl(
     {
       fragmentShader,
@@ -139,7 +139,7 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<PaperShaderEle
     forwardedRef
   ) {
     const [isInitialized, setIsInitialized] = useState(false);
-    const divRef = useRef<PaperShaderElement>(null);
+    const divRef = useRef<ShaderElement>(null);
     const shaderMountRef: React.RefObject<ShaderMountVanilla | null> = useRef<ShaderMountVanilla>(null);
     const webGlContextAttributesRef = useRef(webGlContextAttributes);
 

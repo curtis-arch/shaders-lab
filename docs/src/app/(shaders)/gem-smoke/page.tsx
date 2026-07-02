@@ -1,12 +1,12 @@
 'use client';
 
-import { GemSmoke, gemSmokePresets } from '@paper-design/shaders-react';
+import { GemSmoke, gemSmokePresets } from '@colabby-lab/shaders-react';
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';
 import { cleanUpLevaParams } from '@/helpers/clean-up-leva-params';
-import { gemSmokeMeta, GemSmokeShapes, GemSmokeShape } from '@paper-design/shaders';
-import { ShaderFit } from '@paper-design/shaders';
+import { gemSmokeMeta, GemSmokeShapes, GemSmokeShape } from '@colabby-lab/shaders';
+import { ShaderFit } from '@colabby-lab/shaders';
 import { levaDeleteImageButton, levaImageButton } from '@/helpers/leva-image-button';
 import { useState, Suspense, useEffect, useCallback } from 'react';
 import { ShaderDetails } from '@/components/shader-details';

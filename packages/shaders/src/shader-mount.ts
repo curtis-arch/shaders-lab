@@ -3,7 +3,7 @@ import { vertexShaderSource } from './vertex-shader.js';
 const DEFAULT_MAX_PIXEL_COUNT: number = 1920 * 1080 * 4;
 
 export class ShaderMount {
-  public parentElement: PaperShaderElement;
+  public parentElement: ShaderElement;
   public canvasElement: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private program: WebGLProgram | null = null;
@@ -65,17 +65,17 @@ export class ShaderMount {
   ) {
     // nodeType check instead of `instanceof` to work across document boundaries (iframes, PiP windows)
     if (parentElement?.nodeType === 1) {
-      this.parentElement = parentElement as PaperShaderElement;
+      this.parentElement = parentElement as ShaderElement;
     } else {
-      throw new Error('Paper Shaders: parent element must be an HTMLElement');
+      throw new Error('Collab.ly Lab: parent element must be an HTMLElement');
     }
 
     this.ownerDocument = parentElement.ownerDocument;
 
-    if (!this.ownerDocument.querySelector('style[data-paper-shader]')) {
+    if (!this.ownerDocument.querySelector('style[data-shader]')) {
       const styleElement = this.ownerDocument.createElement('style');
       styleElement.innerHTML = defaultStyle;
-      styleElement.setAttribute('data-paper-shader', '');
+      styleElement.setAttribute('data-shader', '');
       this.ownerDocument.head.prepend(styleElement);
     }
 
@@ -93,7 +93,7 @@ export class ShaderMount {
 
     const gl = canvasElement.getContext('webgl2', webGlContextAttributes);
     if (!gl) {
-      throw new Error('Paper Shaders: WebGL is not supported in this browser');
+      throw new Error('Collab.ly Lab: WebGL is not supported in this browser');
     }
     this.gl = gl;
 
@@ -111,11 +111,11 @@ export class ShaderMount {
     // Set the animation speed after everything is ready to go
     this.setSpeed(speed);
 
-    // Mark parent element as paper shader mount
-    this.parentElement.setAttribute('data-paper-shader', '');
+    // Mark parent element as shader mount
+    this.parentElement.setAttribute('data-shader', '');
 
     // Add the shaderMount instance to the div mount element to make it easily accessible
-    this.parentElement.paperShaderMount = this;
+    this.parentElement.shaderMount = this;
 
     // Listen for document visibility changes to pause the shader when the tab is hidden
     this.ownerDocument.addEventListener('visibilitychange', this.handleDocumentVisibilityChange);
@@ -324,7 +324,7 @@ export class ShaderMount {
   /** Creates a texture from an image and sets it into a uniform value */
   private setTextureUniform = (uniformName: string, image: HTMLImageElement): void => {
     if (!image.complete || image.naturalWidth === 0) {
-      throw new Error(`Paper Shaders: image for uniform ${uniformName} must be fully loaded`);
+      throw new Error(`Collab.ly Lab: image for uniform ${uniformName} must be fully loaded`);
     }
 
     // Clean up existing texture if present
@@ -362,7 +362,7 @@ export class ShaderMount {
 
     const error = this.gl.getError();
     if (error !== this.gl.NO_ERROR || texture === null) {
-      console.error('Paper Shaders: WebGL error when uploading texture:', error);
+      console.error('Collab.ly Lab: WebGL error when uploading texture:', error);
       return;
     }
 
@@ -579,7 +579,7 @@ export class ShaderMount {
     // Remove the shader from the div wrapper element
     this.canvasElement.remove();
     // Free up the reference to self to enable garbage collection
-    delete this.parentElement.paperShaderMount;
+    delete this.parentElement.shaderMount;
   };
 }
 
@@ -644,8 +644,8 @@ function createProgram(
   return program;
 }
 
-const defaultStyle = `@layer paper-shaders {
-  :where([data-paper-shader]) {
+const defaultStyle = `@layer collab-shaders {
+  :where([data-shader]) {
     isolation: isolate;
     position: relative;
 
@@ -664,13 +664,13 @@ const defaultStyle = `@layer paper-shaders {
 }`;
 
 /** The parent `<div>` element that has a ShaderMount available on it */
-export interface PaperShaderElement extends HTMLElement {
-  paperShaderMount: ShaderMount | undefined;
+export interface ShaderElement extends HTMLElement {
+  shaderMount: ShaderMount | undefined;
 }
 
-/** Check if an element is a Paper shader element */
-export function isPaperShaderElement(element: HTMLElement): element is PaperShaderElement {
-  return 'paperShaderMount' in element;
+/** Check if an element is a shader element */
+export function isShaderElement(element: HTMLElement): element is ShaderElement {
+  return 'shaderMount' in element;
 }
 
 /**

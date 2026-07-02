@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Metaballs Shader • Paper',
+  title: 'Metaballs Shader • Collab.ly Lab',
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

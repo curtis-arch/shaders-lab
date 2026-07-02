@@ -1,5 +1,5 @@
 {
-  "name": "paper-shaders",
+  "name": "collably-lab",
   "private": true,
   "version": "0.0.0",
   "license": "MIT",
@@ -10,9 +10,6 @@
   ],
   "scripts": {
     "build": "bun run build.js",
-    "publish-all": "run-s clean build && bun run publish.js",
-    "publish-canary": "run-s clean build && bun run publish.js --canary",
-    "publish-all-test": "run-s clean build && bun run publish.js --dry-run",
     "dev:docs": "bun run --filter docs dev",
     "dev:packages": "nodemon --watch 'packages/*/src/**/*' --ext ts,tsx --exec 'bun run build' --on-change-only",
     "dev": "run-s clean build && run-p dev:*",

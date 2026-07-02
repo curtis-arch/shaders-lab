@@ -21,10 +21,10 @@ async function build(packageDir) {
   }
 
   // prettier-ignore
-  const banner =
+ const banner =
 `/* * * * * * * * * * * * * * * * * * * * * * * * * * * *
- *                    Paper Shaders                    *
- *       https://github.com/paper-design/shaders       *
+ *                    Collab.ly Lab                    *
+ *       https://github.com/curtis-arch/shaders-lab    *
  * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 `;
 

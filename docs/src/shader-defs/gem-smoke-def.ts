@@ -1,4 +1,4 @@
-import { gemSmokePresets } from '@paper-design/shaders-react';
+import { gemSmokePresets } from '@colabby-lab/shaders-react';
 import type { ShaderDef } from './shader-def-types';
 import { animatedImageCommonParams } from './common-param-def';
 

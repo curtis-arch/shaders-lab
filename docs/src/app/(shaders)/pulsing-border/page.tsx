@@ -1,11 +1,11 @@
 'use client';
 
-import { PulsingBorder, pulsingBorderPresets } from '@paper-design/shaders-react';
+import { PulsingBorder, pulsingBorderPresets } from '@colabby-lab/shaders-react';
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';
 import { cleanUpLevaParams } from '@/helpers/clean-up-leva-params';
-import { pulsingBorderMeta, PulsingBorderAspectRatios, PulsingBorderAspectRatio } from '@paper-design/shaders';
+import { pulsingBorderMeta, PulsingBorderAspectRatios, PulsingBorderAspectRatio } from '@colabby-lab/shaders';
 import { useColors } from '@/helpers/use-colors';
 import { toHsla } from '@/helpers/color-utils';
 import { ShaderDetails } from '@/components/shader-details';

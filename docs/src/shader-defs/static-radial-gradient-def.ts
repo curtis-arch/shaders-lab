@@ -1,4 +1,4 @@
-import { staticRadialGradientPresets } from '@paper-design/shaders-react';
+import { staticRadialGradientPresets } from '@colabby-lab/shaders-react';
 import type { ShaderDef } from './shader-def-types';
 import { staticCommonParams } from './common-param-def';
 

@@ -120,12 +120,10 @@ export function ShaderDetails({
 }) {
   const componentName = shaderDef.name.replace(/ /g, '');
 
-  const installationCode = 'npm i @paper-design/shaders-react';
-  const image = codeSampleImageName
-    ? `https://shaders.paper.design/${codeSampleImageName}`
-    : 'https://paper.design/flowers.webp';
+  const installationCode = 'npm i @colabby-lab/shaders-react';
+  const image = codeSampleImageName ? `/${codeSampleImageName}` : '/flowers.webp';
 
-  const code = `import { ${componentName} } from '@paper-design/shaders-react';
+  const code = `import { ${componentName} } from '@colabby-lab/shaders-react';
 
 <${componentName}
   width={1280}

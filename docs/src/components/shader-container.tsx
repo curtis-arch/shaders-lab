@@ -25,21 +25,6 @@ export function ShaderContainer({
               currentParams={currentParams}
               className="-mx-8 flex h-32 items-center gap-8 rounded-md px-8 outline-0 outline-focus transition-colors hover:bg-backplate-2 focus-visible:outline-2 active:bg-backplate-3 squircle:rounded-lg"
             />
-
-            <a
-              href="https://app.paper.design"
-              target="_blank"
-              className="-mx-8 flex h-32 items-center gap-8 rounded-md px-8 outline-0 outline-focus transition-colors hover:bg-backplate-2 focus-visible:outline-2 active:bg-backplate-3 squircle:rounded-lg"
-            >
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="currentcolor">
-                <path d="M12.2041 0.0107422C13.2128 0.113003 14 0.964351 14 2V12L13.9893 12.2041C13.8938 13.1457 13.1457 13.8938 12.2041 13.9893L12 14H6V13H12C12.5523 13 13 12.5523 13 12V2C13 1.48233 12.6067 1.05623 12.1025 1.00488L12 1H2C1.48232 1 1.05621 1.39333 1.00488 1.89746L1 2V8H0V2C0 0.89543 0.89543 0 2 0H12L12.2041 0.0107422Z" />
-                <path d="M8 9.5V6.5C7.99921 6.36201 7.94251 6.23434 7.85143 6.14433C7.80398 6.09744 7.74949 6.06198 7.69139 6.03794C7.63244 6.01349 7.56779 6 7.5 6H4.5C4.22386 6 4 6.22386 4 6.5C4 6.77614 4.22386 7 4.5 7H6.29289L0.146453 13.1464C-0.0488175 13.3417 -0.0488175 13.6583 0.146453 13.8536C0.341713 14.0488 0.658292 14.0488 0.853552 13.8536L7 7.70711V9.5C7 9.77614 7.22386 10 7.5 10C7.77614 10 8 9.77614 8 9.5Z" />
-              </svg>
-
-              <span>
-                open <span style={{ fontFeatureSettings: '"ss01"' }}>Paper</span>
-              </span>
-            </a>
           </div>
         </div>
       )}
@@ -116,7 +101,7 @@ function ResizableShader({ children }: React.PropsWithChildren) {
 
   return (
     <div
-      className="flex aspect-4/3 *:size-full *:max-h-full not-has-[[data-paper-shader]]:bg-header xs:aspect-3/2 md:aspect-16/9"
+      className="flex aspect-4/3 *:size-full *:max-h-full not-has-[[data-shader]]:bg-header xs:aspect-3/2 md:aspect-16/9"
       onPointerMove={(event) => setCanStartResize(event.altKey)}
       onPointerLeave={() => setCanStartResize(false)}
     >

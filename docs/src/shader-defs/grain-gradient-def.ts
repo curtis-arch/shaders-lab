@@ -1,4 +1,4 @@
-import { grainGradientPresets } from '@paper-design/shaders-react';
+import { grainGradientPresets } from '@colabby-lab/shaders-react';
 import type { ShaderDef } from './shader-def-types';
 import { animatedCommonParams } from './common-param-def';
 

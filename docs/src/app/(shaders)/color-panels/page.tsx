@@ -1,12 +1,12 @@
 'use client';
 
-import { ColorPanels, colorPanelsPresets } from '@paper-design/shaders-react';
+import { ColorPanels, colorPanelsPresets } from '@colabby-lab/shaders-react';
 
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';
 import { cleanUpLevaParams } from '@/helpers/clean-up-leva-params';
-import { colorPanelsMeta } from '@paper-design/shaders';
+import { colorPanelsMeta } from '@colabby-lab/shaders';
 import { useColors } from '@/helpers/use-colors';
 import { toHsla } from '@/helpers/color-utils';
 import { ShaderDetails } from '@/components/shader-details';

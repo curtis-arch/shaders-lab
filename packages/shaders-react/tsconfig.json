@@ -25,8 +25,8 @@
 
     // Monorepo paths
     "paths": {
-      "@paper-design/shaders": ["../shaders/src"],
-      "@paper-design/shaders/*": ["../shaders/src/*"]
+      "@colabby-lab/shaders": ["../shaders/src"],
+      "@colabby-lab/shaders/*": ["../shaders/src/*"]
     }
   },
   "include": ["src/**/*"],

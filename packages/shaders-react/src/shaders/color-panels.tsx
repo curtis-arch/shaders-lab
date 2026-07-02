@@ -9,7 +9,7 @@ import {
   type ColorPanelsParams,
   type ShaderPreset,
   defaultObjectSizing,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 
 export interface ColorPanelsProps extends ShaderComponentProps, ColorPanelsParams {}
 

@@ -1,4 +1,4 @@
-import { neuroNoisePresets } from '@paper-design/shaders-react';
+import { neuroNoisePresets } from '@colabby-lab/shaders-react';
 import type { ShaderDef } from './shader-def-types';
 import { animatedCommonParams } from './common-param-def';
 

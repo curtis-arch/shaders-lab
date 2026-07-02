@@ -1,6 +1,6 @@
 'use client';
 
-import { Swirl, swirlPresets, swirlMeta } from '@paper-design/shaders-react';
+import { Swirl, swirlPresets, swirlMeta } from '@colabby-lab/shaders-react';
 import { useControls, button, folder } from 'leva';
 import { setParamsSafe, useResetLevaParams } from '@/helpers/use-reset-leva-params';
 import { usePresetHighlight } from '@/helpers/use-preset-highlight';

@@ -11,7 +11,7 @@ import {
   defaultObjectSizing,
   type ImageShaderPreset,
   HalftoneCmykTypes,
-} from '@paper-design/shaders';
+} from '@colabby-lab/shaders';
 
 export interface HalftoneCmykProps extends ShaderComponentProps, HalftoneCmykParams {}
 

@@ -5,15 +5,12 @@
  */
 const config = {
   devIndicators: false,
+  images: {
+    unoptimized: true,
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
-  rewrites: async () => [
-    {
-      source: '/registry/:path*',
-      destination: '/r/:path*.json',
-    },
-  ],
 };
 
 export default config;
