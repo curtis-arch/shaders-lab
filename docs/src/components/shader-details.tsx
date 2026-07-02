@@ -118,7 +118,7 @@ export function ShaderDetails({
   notes?: ReactNode;
   codeSampleImageName?: string;
 }) {
-  const componentName = shaderDef.name.replace(/ /g, '');
+  const componentName = shaderDef.name === 'Halftone CMYK' ? 'HalftoneCmyk' : shaderDef.name.replace(/ /g, '');
 
   const installationCode = 'npm i @colabby-lab/shaders-react';
   const image = codeSampleImageName ? `/${codeSampleImageName}` : '/flowers.webp';

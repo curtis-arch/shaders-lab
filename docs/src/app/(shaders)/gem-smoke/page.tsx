@@ -119,7 +119,7 @@ const GemSmokeWithControls = () => {
 
   return (
     <>
-      <ShaderContainer shaderDef={gemSmokeDef} currentParams={params}>
+      <ShaderContainer shaderDef={gemSmokeDef} currentParams={{ colors, ...params }}>
         <Suspense fallback={null}>
           <GemSmoke onClick={handleClick} {...params} colors={colors} image={image} suspendWhenProcessingImage />
         </Suspense>
