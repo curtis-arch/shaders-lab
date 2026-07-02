@@ -77,9 +77,9 @@ in vec2 v_imageUV;
 
 out vec4 fragColor;
 
-${ declarePI }
-${ rotation2 }
-${ simplexNoise }
+${declarePI}
+${rotation2}
+${simplexNoise}
 
 float getColorChanges(float c1, float c2, float stripe_p, vec3 w, float blur, float bump, float tint) {
 
@@ -364,7 +364,7 @@ void main() {
   color = color + bgColor * (1. - opacity);
   opacity = opacity + u_colorBack.a * (1. - opacity);
 
-  ${ colorBandingFix }
+  ${colorBandingFix}
 
   fragColor = vec4(color, opacity);
 }
@@ -402,263 +402,277 @@ export function toProcessedLiquidMetal(file: File | string): Promise<{ imageData
     const img = new Image();
     img.crossOrigin = 'anonymous';
     const totalStartTime = performance.now();
+    const imageSrc = typeof file === 'string' ? file : URL.createObjectURL(file);
+    const cleanupObjectUrl = () => {
+      if (typeof file !== 'string') URL.revokeObjectURL(imageSrc);
+    };
 
     img.onload = async () => {
-      // Force SVG to load at a high fidelity size if it's an SVG
-      let isSVG;
+      try {
+        // Force SVG to load at a high fidelity size if it's an SVG
+        let isSVG;
 
-      const blobContentType = await blobContentTypePromise;
+        const blobContentType = await blobContentTypePromise;
 
-      if (blobContentType) {
-        isSVG = blobContentType === 'image/svg+xml';
-      } else if (typeof file === 'string') {
-        isSVG = file.endsWith('.svg') || file.startsWith('data:image/svg+xml');
-      } else {
-        isSVG = file.type === 'image/svg+xml';
-      }
-
-      let originalWidth = img.width || img.naturalWidth;
-      let originalHeight = img.height || img.naturalHeight;
-
-      if (isSVG) {
-        // Scale SVG to max dimension while preserving aspect ratio
-        const svgMaxSize = 4096;
-        const aspectRatio = originalWidth / originalHeight;
-
-        if (originalWidth > originalHeight) {
-          originalWidth = svgMaxSize;
-          originalHeight = svgMaxSize / aspectRatio;
+        if (blobContentType) {
+          isSVG = blobContentType === 'image/svg+xml';
+        } else if (typeof file === 'string') {
+          isSVG = file.endsWith('.svg') || file.startsWith('data:image/svg+xml');
         } else {
-          originalHeight = svgMaxSize;
-          originalWidth = svgMaxSize * aspectRatio;
+          isSVG = file.type === 'image/svg+xml';
         }
 
-        img.width = originalWidth;
-        img.height = originalHeight;
-      }
+        let originalWidth = img.width || img.naturalWidth;
+        let originalHeight = img.height || img.naturalHeight;
 
-      // Always scale to working resolution for consistency
-      const minDimension = Math.min(originalWidth, originalHeight);
-      const targetSize = POISSON_CONFIG_OPTIMIZED.workingSize;
+        if (isSVG) {
+          // Scale SVG to max dimension while preserving aspect ratio
+          const svgMaxSize = 4096;
+          const aspectRatio = originalWidth / originalHeight;
 
-      // Calculate scale to fit within workingSize
-      const scaleFactor = targetSize / minDimension;
-      const width = Math.round(originalWidth * scaleFactor);
-      const height = Math.round(originalHeight * scaleFactor);
-
-      if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
-        console.log(`[Processing Mode]`);
-        console.log(`  Original: ${originalWidth}×${originalHeight}`);
-        console.log(`  Working: ${width}×${height} (${(scaleFactor * 100).toFixed(1)}% scale)`);
-        if (scaleFactor < 1) {
-          console.log(`  Speedup: ~${Math.round(1 / (scaleFactor * scaleFactor))}×`);
-        }
-      }
-
-      canvas.width = originalWidth;
-      canvas.height = originalHeight;
-
-      // Use a smaller canvas for shape detection and Poisson solving
-      const shapeCanvas = document.createElement('canvas');
-      shapeCanvas.width = width;
-      shapeCanvas.height = height;
-
-      const shapeCtx = shapeCanvas.getContext('2d')!;
-      shapeCtx.drawImage(img, 0, 0, width, height);
-
-      // 1) Build optimized masks using TypedArrays
-      const startMask = performance.now();
-
-      const shapeImageData = shapeCtx.getImageData(0, 0, width, height);
-      const data = shapeImageData.data;
-
-      // Use Uint8Array for masks (1 byte per pixel vs 8+ bytes for boolean array)
-      const shapeMask = new Uint8Array(width * height);
-      const boundaryMask = new Uint8Array(width * height);
-
-      // First pass: identify shape pixels
-      let shapePixelCount = 0;
-      for (let i = 0, idx = 0; i < data.length; i += 4, idx++) {
-        const a = data[i + 3];
-        const isShape = a === 0 ? 0 : 1;
-        shapeMask[idx] = isShape;
-        shapePixelCount += isShape;
-      }
-
-      // 2) Optimized boundary detection using sparse approach
-      // Only check shape pixels, not all pixels
-      const boundaryIndices: number[] = [];
-      const interiorIndices: number[] = [];
-
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const idx = y * width + x;
-          if (!shapeMask[idx]) continue;
-
-          // Check if pixel is on boundary (optimized: early exit)
-          let isBoundary = false;
-
-          // Check 4-connected neighbors first (most common case)
-          if (x === 0 || x === width - 1 || y === 0 || y === height - 1) {
-            isBoundary = true;
+          if (originalWidth > originalHeight) {
+            originalWidth = svgMaxSize;
+            originalHeight = svgMaxSize / aspectRatio;
           } else {
-            // Check all 8 neighbors (including diagonals) for comprehensive boundary detection
-            isBoundary =
-              !shapeMask[idx - 1] || // left
-              !shapeMask[idx + 1] || // right
-              !shapeMask[idx - width] || // top
-              !shapeMask[idx + width] || // bottom
-              !shapeMask[idx - width - 1] || // top-left
-              !shapeMask[idx - width + 1] || // top-right
-              !shapeMask[idx + width - 1] || // bottom-left
-              !shapeMask[idx + width + 1]; // bottom-right
+            originalHeight = svgMaxSize;
+            originalWidth = svgMaxSize * aspectRatio;
           }
 
-          if (isBoundary) {
-            boundaryMask[idx] = 1;
-            boundaryIndices.push(idx);
-          } else {
-            interiorIndices.push(idx);
+          img.width = originalWidth;
+          img.height = originalHeight;
+        }
+
+        // Always scale to working resolution for consistency
+        const minDimension = Math.min(originalWidth, originalHeight);
+        const targetSize = POISSON_CONFIG_OPTIMIZED.workingSize;
+
+        // Calculate scale to fit within workingSize
+        const scaleFactor = targetSize / minDimension;
+        const width = Math.round(originalWidth * scaleFactor);
+        const height = Math.round(originalHeight * scaleFactor);
+
+        if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
+          console.log(`[Processing Mode]`);
+          console.log(`  Original: ${originalWidth}×${originalHeight}`);
+          console.log(`  Working: ${width}×${height} (${(scaleFactor * 100).toFixed(1)}% scale)`);
+          if (scaleFactor < 1) {
+            console.log(`  Speedup: ~${Math.round(1 / (scaleFactor * scaleFactor))}×`);
           }
         }
-      }
 
-      if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
-        console.log(`[Mask Building] Time: ${(performance.now() - startMask).toFixed(2)}ms`);
-        console.log(
-          `  Shape pixels: ${shapePixelCount} / ${width * height} (${((shapePixelCount / (width * height)) * 100).toFixed(1)}%)`
-        );
-        console.log(`  Interior pixels: ${interiorIndices.length}`);
-        console.log(`  Boundary pixels: ${boundaryIndices.length}`);
-      }
+        canvas.width = originalWidth;
+        canvas.height = originalHeight;
 
-      // 3) Precompute sparse data structure for solver
-      const sparseData = buildSparseData(
-        shapeMask,
-        boundaryMask,
-        new Uint32Array(interiorIndices),
-        new Uint32Array(boundaryIndices),
-        width,
-        height
-      );
+        // Use a smaller canvas for shape detection and Poisson solving
+        const shapeCanvas = document.createElement('canvas');
+        shapeCanvas.width = width;
+        shapeCanvas.height = height;
 
-      // 4) Solve Poisson equation with optimized sparse solver
-      const startSolve = performance.now();
-      const u = solvePoissonSparse(sparseData, shapeMask, boundaryMask, width, height);
+        const shapeCtx = shapeCanvas.getContext('2d')!;
+        shapeCtx.drawImage(img, 0, 0, width, height);
 
-      if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
-        console.log(`[Poisson Solve] Time: ${(performance.now() - startSolve).toFixed(2)}ms`);
-      }
+        // 1) Build optimized masks using TypedArrays
+        const startMask = performance.now();
 
-      // 5) Generate output image
-      let maxVal = 0;
-      let finalImageData: ImageData;
+        const shapeImageData = shapeCtx.getImageData(0, 0, width, height);
+        const data = shapeImageData.data;
 
-      // Only check shape pixels for max value
-      for (let i = 0; i < interiorIndices.length; i++) {
-        const idx = interiorIndices[i]!;
-        if (u[idx]! > maxVal) maxVal = u[idx]!;
-      }
+        // Use Uint8Array for masks (1 byte per pixel vs 8+ bytes for boolean array)
+        const shapeMask = new Uint8Array(width * height);
+        const boundaryMask = new Uint8Array(width * height);
 
-      // Create gradient image at working resolution
-      const tempCanvas = document.createElement('canvas');
-      tempCanvas.width = width;
-      tempCanvas.height = height;
-      const tempCtx = tempCanvas.getContext('2d')!;
+        // First pass: identify shape pixels
+        let shapePixelCount = 0;
+        for (let i = 0, idx = 0; i < data.length; i += 4, idx++) {
+          const a = data[i + 3];
+          const isShape = a === 0 ? 0 : 1;
+          shapeMask[idx] = isShape;
+          shapePixelCount += isShape;
+        }
 
-      const tempImg = tempCtx.createImageData(width, height);
-      for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++) {
-          const idx = y * width + x;
-          const px = idx * 4;
+        // 2) Optimized boundary detection using sparse approach
+        // Only check shape pixels, not all pixels
+        const boundaryIndices: number[] = [];
+        const interiorIndices: number[] = [];
 
-          if (!shapeMask[idx]) {
-            tempImg.data[px] = 255;
-            tempImg.data[px + 1] = 255;
-            tempImg.data[px + 2] = 255;
-            tempImg.data[px + 3] = 0; // Alpha = 0 for background
-          } else {
-            const poissonRatio = u[idx]! / maxVal;
-            const gray = 255 * (1 - poissonRatio);
-            tempImg.data[px] = gray;
-            tempImg.data[px + 1] = gray;
-            tempImg.data[px + 2] = gray;
-            tempImg.data[px + 3] = 255; // Alpha = 255 for shape
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const idx = y * width + x;
+            if (!shapeMask[idx]) continue;
+
+            // Check if pixel is on boundary (optimized: early exit)
+            let isBoundary = false;
+
+            // Check 4-connected neighbors first (most common case)
+            if (x === 0 || x === width - 1 || y === 0 || y === height - 1) {
+              isBoundary = true;
+            } else {
+              // Check all 8 neighbors (including diagonals) for comprehensive boundary detection
+              isBoundary =
+                !shapeMask[idx - 1] || // left
+                !shapeMask[idx + 1] || // right
+                !shapeMask[idx - width] || // top
+                !shapeMask[idx + width] || // bottom
+                !shapeMask[idx - width - 1] || // top-left
+                !shapeMask[idx - width + 1] || // top-right
+                !shapeMask[idx + width - 1] || // bottom-left
+                !shapeMask[idx + width + 1]; // bottom-right
+            }
+
+            if (isBoundary) {
+              boundaryMask[idx] = 1;
+              boundaryIndices.push(idx);
+            } else {
+              interiorIndices.push(idx);
+            }
           }
-        }
-      }
-      tempCtx.putImageData(tempImg, 0, 0);
-
-      // Upscale to original resolution with smooth interpolation
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(tempCanvas, 0, 0, width, height, 0, 0, originalWidth, originalHeight);
-
-      // Now get the upscaled image data for final output
-      const outImg = ctx.getImageData(0, 0, originalWidth, originalHeight);
-
-      // Re-apply edges from original resolution with anti-aliasing
-      // This ensures edges are pixel-perfect while gradient is smooth
-      const originalCanvas = document.createElement('canvas');
-      originalCanvas.width = originalWidth;
-      originalCanvas.height = originalHeight;
-      const originalCtx = originalCanvas.getContext('2d')!;
-      // originalCtx.fillStyle = "white";
-      // originalCtx.fillRect(0, 0, originalWidth, originalHeight);
-      originalCtx.drawImage(img, 0, 0, originalWidth, originalHeight);
-      const originalData = originalCtx.getImageData(0, 0, originalWidth, originalHeight);
-
-      // Process each pixel: Red channel = gradient, Alpha channel = original alpha
-      for (let i = 0; i < outImg.data.length; i += 4) {
-        const a = originalData.data[i + 3]!;
-        // Use only alpha to determine background vs shape
-        const upscaledAlpha = outImg.data[i + 3]!;
-        if (a === 0) {
-          // Background pixel
-          outImg.data[i] = 255;
-          outImg.data[i + 1] = 0;
-        } else {
-          // Red channel carries the gradient
-          // Check if upscale missed this pixel by looking at alpha channel
-          // If upscaled alpha is 0, the low-res version thought this was background
-          outImg.data[i] = upscaledAlpha === 0 ? 0 : outImg.data[i]!; // gradient or 0
-          outImg.data[i + 1] = a; // original alpha
-        }
-
-        // Unused channels fixed
-        outImg.data[i + 2] = 255;
-        outImg.data[i + 3] = 255;
-      }
-
-      ctx.putImageData(outImg, 0, 0);
-      finalImageData = outImg;
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error('Failed to create PNG blob'));
-          return;
         }
 
         if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
-          const totalTime = performance.now() - totalStartTime;
-          console.log(`[Total Processing Time] ${totalTime.toFixed(2)}ms`);
-          if (scaleFactor < 1) {
-            const estimatedFullResTime = totalTime * Math.pow((originalWidth * originalHeight) / (width * height), 1.5);
-            console.log(`[Estimated time at full resolution] ~${estimatedFullResTime.toFixed(0)}ms`);
-            console.log(
-              `[Time saved] ~${(estimatedFullResTime - totalTime).toFixed(0)}ms (${Math.round(estimatedFullResTime / totalTime)}× faster)`
-            );
-          }
+          console.log(`[Mask Building] Time: ${(performance.now() - startMask).toFixed(2)}ms`);
+          console.log(
+            `  Shape pixels: ${shapePixelCount} / ${width * height} (${((shapePixelCount / (width * height)) * 100).toFixed(1)}%)`
+          );
+          console.log(`  Interior pixels: ${interiorIndices.length}`);
+          console.log(`  Boundary pixels: ${boundaryIndices.length}`);
         }
 
-        resolve({
-          imageData: finalImageData,
-          pngBlob: blob,
-        });
-      }, 'image/png');
+        // 3) Precompute sparse data structure for solver
+        const sparseData = buildSparseData(
+          shapeMask,
+          boundaryMask,
+          new Uint32Array(interiorIndices),
+          new Uint32Array(boundaryIndices),
+          width,
+          height
+        );
+
+        // 4) Solve Poisson equation with optimized sparse solver
+        const startSolve = performance.now();
+        const u = solvePoissonSparse(sparseData, shapeMask, boundaryMask, width, height);
+
+        if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
+          console.log(`[Poisson Solve] Time: ${(performance.now() - startSolve).toFixed(2)}ms`);
+        }
+
+        // 5) Generate output image
+        let maxVal = 0;
+        let finalImageData: ImageData;
+
+        // Only check shape pixels for max value
+        for (let i = 0; i < interiorIndices.length; i++) {
+          const idx = interiorIndices[i]!;
+          if (u[idx]! > maxVal) maxVal = u[idx]!;
+        }
+
+        // Create gradient image at working resolution
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = width;
+        tempCanvas.height = height;
+        const tempCtx = tempCanvas.getContext('2d')!;
+
+        const tempImg = tempCtx.createImageData(width, height);
+        for (let y = 0; y < height; y++) {
+          for (let x = 0; x < width; x++) {
+            const idx = y * width + x;
+            const px = idx * 4;
+
+            if (!shapeMask[idx]) {
+              tempImg.data[px] = 255;
+              tempImg.data[px + 1] = 255;
+              tempImg.data[px + 2] = 255;
+              tempImg.data[px + 3] = 0; // Alpha = 0 for background
+            } else {
+              const poissonRatio = u[idx]! / maxVal;
+              const gray = 255 * (1 - poissonRatio);
+              tempImg.data[px] = gray;
+              tempImg.data[px + 1] = gray;
+              tempImg.data[px + 2] = gray;
+              tempImg.data[px + 3] = 255; // Alpha = 255 for shape
+            }
+          }
+        }
+        tempCtx.putImageData(tempImg, 0, 0);
+
+        // Upscale to original resolution with smooth interpolation
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(tempCanvas, 0, 0, width, height, 0, 0, originalWidth, originalHeight);
+
+        // Now get the upscaled image data for final output
+        const outImg = ctx.getImageData(0, 0, originalWidth, originalHeight);
+
+        // Re-apply edges from original resolution with anti-aliasing
+        // This ensures edges are pixel-perfect while gradient is smooth
+        const originalCanvas = document.createElement('canvas');
+        originalCanvas.width = originalWidth;
+        originalCanvas.height = originalHeight;
+        const originalCtx = originalCanvas.getContext('2d')!;
+        // originalCtx.fillStyle = "white";
+        // originalCtx.fillRect(0, 0, originalWidth, originalHeight);
+        originalCtx.drawImage(img, 0, 0, originalWidth, originalHeight);
+        const originalData = originalCtx.getImageData(0, 0, originalWidth, originalHeight);
+
+        // Process each pixel: Red channel = gradient, Alpha channel = original alpha
+        for (let i = 0; i < outImg.data.length; i += 4) {
+          const a = originalData.data[i + 3]!;
+          // Use only alpha to determine background vs shape
+          const upscaledAlpha = outImg.data[i + 3]!;
+          if (a === 0) {
+            // Background pixel
+            outImg.data[i] = 255;
+            outImg.data[i + 1] = 0;
+          } else {
+            // Red channel carries the gradient
+            // Check if upscale missed this pixel by looking at alpha channel
+            // If upscaled alpha is 0, the low-res version thought this was background
+            outImg.data[i] = upscaledAlpha === 0 ? 0 : outImg.data[i]!; // gradient or 0
+            outImg.data[i + 1] = a; // original alpha
+          }
+
+          // Unused channels fixed
+          outImg.data[i + 2] = 255;
+          outImg.data[i + 3] = 255;
+        }
+
+        ctx.putImageData(outImg, 0, 0);
+        finalImageData = outImg;
+        canvas.toBlob((blob) => {
+          cleanupObjectUrl();
+          if (!blob) {
+            reject(new Error('Failed to create PNG blob'));
+            return;
+          }
+
+          if (POISSON_CONFIG_OPTIMIZED.measurePerformance) {
+            const totalTime = performance.now() - totalStartTime;
+            console.log(`[Total Processing Time] ${totalTime.toFixed(2)}ms`);
+            if (scaleFactor < 1) {
+              const estimatedFullResTime =
+                totalTime * Math.pow((originalWidth * originalHeight) / (width * height), 1.5);
+              console.log(`[Estimated time at full resolution] ~${estimatedFullResTime.toFixed(0)}ms`);
+              console.log(
+                `[Time saved] ~${(estimatedFullResTime - totalTime).toFixed(0)}ms (${Math.round(estimatedFullResTime / totalTime)}× faster)`
+              );
+            }
+          }
+
+          resolve({
+            imageData: finalImageData,
+            pngBlob: blob,
+          });
+        }, 'image/png');
+      } catch (error) {
+        cleanupObjectUrl();
+        reject(error);
+      }
     };
 
-    img.onerror = () => reject(new Error('Failed to load image'));
-    img.src = typeof file === 'string' ? file : URL.createObjectURL(file);
+    img.onerror = () => {
+      cleanupObjectUrl();
+      reject(new Error('Failed to load image'));
+    };
+    img.src = imageSrc;
   });
 }
 

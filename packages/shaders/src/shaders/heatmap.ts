@@ -56,7 +56,7 @@ uniform float u_time;
 uniform mediump float u_imageAspectRatio;
 
 uniform vec4 u_colorBack;
-uniform vec4 u_colors[${ heatmapMeta.maxColorCount }];
+uniform vec4 u_colors[${heatmapMeta.maxColorCount}];
 uniform float u_colorsCount;
 
 uniform float u_angle;
@@ -272,7 +272,7 @@ void main() {
   vec4 gradient = u_colors[0];
   gradient.rgb *= gradient.a;
   float outerShape = 0.;
-  for (int i = 1; i < ${ heatmapMeta.maxColorCount + 1 }; i++) {
+  for (int i = 1; i < ${heatmapMeta.maxColorCount + 1}; i++) {
     if (i > int(u_colorsCount)) break;
     float m = clamp(mixer - float(i - 1), 0., 1.);
     if (i == 1) {
@@ -303,92 +303,103 @@ export function toProcessedHeatmap(file: File | string): Promise<{ blob: Blob }>
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
+    const imageSrc = typeof file === 'string' ? file : URL.createObjectURL(file);
+    const cleanupObjectUrl = () => {
+      if (typeof file !== 'string') URL.revokeObjectURL(imageSrc);
+    };
 
     image.addEventListener('load', () => {
-      if (typeof file === 'string' ? file.endsWith('.svg') : file.type === 'image/svg+xml') {
-        // Force SVG to load at a high fidelity size if it's an SVG
-        image.width = canvasSize;
-        image.height = canvasSize;
-      }
-
-      const ratio = image.naturalWidth / image.naturalHeight;
-
-      const maxBlur = Math.floor(canvasSize * 0.15);
-      const padding = Math.ceil(maxBlur * 2.5);
-      let imgWidth = canvasSize;
-      let imgHeight = canvasSize;
-      if (ratio > 1) {
-        imgHeight = Math.floor(canvasSize / ratio);
-      } else {
-        imgWidth = Math.floor(canvasSize * ratio);
-      }
-
-      canvas.width = imgWidth + 2 * padding;
-      canvas.height = imgHeight + 2 * padding;
-
-      const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      if (!ctx) {
-        throw new Error('Failed to get canvas 2d context');
-      }
-
-      // 1) Draw original image once, no filters
-      ctx.fillStyle = 'white';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(image, padding, padding, imgWidth, imgHeight);
-
-      const { width, height } = canvas;
-      const srcImageData = ctx.getImageData(0, 0, width, height);
-      const src = srcImageData.data; // RGBA
-
-      // 2) Build grayscale array (luma)
-      const totalPixels = width * height;
-      const gray = new Uint8ClampedArray(totalPixels);
-      for (let i = 0; i < totalPixels; i++) {
-        const px = i * 4;
-        const r = src[px] ?? 0;
-        const g = src[px + 1] ?? 0;
-        const b = src[px + 2] ?? 0;
-        // Standard luma conversion
-        gray[i] = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
-      }
-
-      // 3) Blur grayscale for each "filter" you previously used
-      const bigBlurRadius = maxBlur;
-      const innerBlurRadius = Math.max(1, Math.round(0.12 * maxBlur));
-      const contourRadius = 5;
-
-      const bigBlurGray = multiPassBlurGray(gray, width, height, bigBlurRadius, 3);
-      const innerBlurGray = multiPassBlurGray(gray, width, height, innerBlurRadius, 3);
-      const contourGray = multiPassBlurGray(gray, width, height, contourRadius, 1);
-
-      // 4) Combine into final ImageData
-      const processedImageData = ctx.createImageData(width, height);
-      const dst = processedImageData.data;
-
-      for (let i = 0; i < totalPixels; i++) {
-        const px = i * 4;
-        dst[px] = contourGray[i] ?? 0;
-        dst[px + 1] = bigBlurGray[i] ?? 0;
-        dst[px + 2] = innerBlurGray[i] ?? 0;
-        dst[px + 3] = 255;
-      }
-
-      ctx.putImageData(processedImageData, 0, 0);
-
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error('Failed to create PNG blob'));
-          return;
+      try {
+        if (typeof file === 'string' ? file.endsWith('.svg') : file.type === 'image/svg+xml') {
+          // Force SVG to load at a high fidelity size if it's an SVG
+          image.width = canvasSize;
+          image.height = canvasSize;
         }
-        resolve({ blob });
-      }, 'image/png');
+
+        const ratio = image.naturalWidth / image.naturalHeight;
+
+        const maxBlur = Math.floor(canvasSize * 0.15);
+        const padding = Math.ceil(maxBlur * 2.5);
+        let imgWidth = canvasSize;
+        let imgHeight = canvasSize;
+        if (ratio > 1) {
+          imgHeight = Math.floor(canvasSize / ratio);
+        } else {
+          imgWidth = Math.floor(canvasSize * ratio);
+        }
+
+        canvas.width = imgWidth + 2 * padding;
+        canvas.height = imgHeight + 2 * padding;
+
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) {
+          throw new Error('Failed to get canvas 2d context');
+        }
+
+        // 1) Draw original image once, no filters
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, padding, padding, imgWidth, imgHeight);
+
+        const { width, height } = canvas;
+        const srcImageData = ctx.getImageData(0, 0, width, height);
+        const src = srcImageData.data; // RGBA
+
+        // 2) Build grayscale array (luma)
+        const totalPixels = width * height;
+        const gray = new Uint8ClampedArray(totalPixels);
+        for (let i = 0; i < totalPixels; i++) {
+          const px = i * 4;
+          const r = src[px] ?? 0;
+          const g = src[px + 1] ?? 0;
+          const b = src[px + 2] ?? 0;
+          // Standard luma conversion
+          gray[i] = (0.299 * r + 0.587 * g + 0.114 * b) | 0;
+        }
+
+        // 3) Blur grayscale for each "filter" you previously used
+        const bigBlurRadius = maxBlur;
+        const innerBlurRadius = Math.max(1, Math.round(0.12 * maxBlur));
+        const contourRadius = 5;
+
+        const bigBlurGray = multiPassBlurGray(gray, width, height, bigBlurRadius, 3);
+        const innerBlurGray = multiPassBlurGray(gray, width, height, innerBlurRadius, 3);
+        const contourGray = multiPassBlurGray(gray, width, height, contourRadius, 1);
+
+        // 4) Combine into final ImageData
+        const processedImageData = ctx.createImageData(width, height);
+        const dst = processedImageData.data;
+
+        for (let i = 0; i < totalPixels; i++) {
+          const px = i * 4;
+          dst[px] = contourGray[i] ?? 0;
+          dst[px + 1] = bigBlurGray[i] ?? 0;
+          dst[px + 2] = innerBlurGray[i] ?? 0;
+          dst[px + 3] = 255;
+        }
+
+        ctx.putImageData(processedImageData, 0, 0);
+
+        canvas.toBlob((blob) => {
+          cleanupObjectUrl();
+          if (!blob) {
+            reject(new Error('Failed to create PNG blob'));
+            return;
+          }
+          resolve({ blob });
+        }, 'image/png');
+      } catch (error) {
+        cleanupObjectUrl();
+        reject(error);
+      }
     });
 
     image.addEventListener('error', () => {
+      cleanupObjectUrl();
       reject(new Error('Failed to load image'));
     });
 
-    image.src = typeof file === 'string' ? file : URL.createObjectURL(file);
+    image.src = imageSrc;
   });
 }
 
