@@ -1,12 +1,15 @@
 import { glob } from 'glob';
 import esbuild from 'esbuild';
 import { execSync } from 'child_process';
+import { rmSync } from 'fs';
 
 async function build(packageDir) {
   const files = glob.sync(`${packageDir}/src/**/*.ts*`);
   const entryPoints = files.filter((file) => !file.includes('.test.'));
   const outDir = `${packageDir}/dist`;
   const tsconfig = `${packageDir}/tsconfig.build.json`;
+
+  rmSync(outDir, { recursive: true, force: true });
 
   // ----- Generate type declaration files ----- //
   try {

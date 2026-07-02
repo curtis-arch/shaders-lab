@@ -55,10 +55,7 @@ async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<
 
   const isValidUrl = (url: string): boolean => {
     try {
-      // Handle absolute paths
-      if (url.startsWith('/')) return true;
-      // Check if it's a valid URL
-      new URL(url);
+      new URL(url, window.location.href);
       return true;
     } catch {
       return false;
@@ -67,8 +64,7 @@ async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<
 
   const isExternalUrl = (url: string): boolean => {
     try {
-      if (url.startsWith('/')) return false;
-      const urlObject = new URL(url, window.location.origin);
+      const urlObject = new URL(url, window.location.href);
       return urlObject.origin !== window.location.origin;
     } catch {
       return false;

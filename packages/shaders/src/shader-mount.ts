@@ -36,6 +36,7 @@ export class ShaderMount {
   private uniformCache: Record<string, unknown> = {};
   private textureUnitMap: Map<string, number> = new Map();
   private ownerDocument: Document;
+  private ownerWindow: Window;
 
   constructor(
     /** The div you'd like to mount the shader to. The shader will match its size. */
@@ -71,6 +72,7 @@ export class ShaderMount {
     }
 
     this.ownerDocument = parentElement.ownerDocument;
+    this.ownerWindow = this.ownerDocument.defaultView ?? window;
 
     if (!this.ownerDocument.querySelector('style[data-shader]')) {
       const styleElement = this.ownerDocument.createElement('style');
@@ -106,7 +108,7 @@ export class ShaderMount {
     // Set up the resize observer to handle window resizing and set u_resolution
     this.setupResizeObserver();
     // Set up the visual viewport change listener to handle zoom changes (pinch zoom and classic browser zoom)
-    visualViewport?.addEventListener('resize', this.handleVisualViewportChange);
+    this.ownerWindow.visualViewport?.addEventListener('resize', this.handleVisualViewportChange);
 
     // Set the animation speed after everything is ready to go
     this.setSpeed(speed);
@@ -219,8 +221,8 @@ export class ShaderMount {
 
     // If window.devicePixelRatio is below 1, it's safe to say the browser is just zoomed out
     // We can use 1 as the minimum value not to upscale it needlessly to meet the min pixel ratio param
-    const dpr = Math.max(1, window.devicePixelRatio);
-    const pinchZoom = visualViewport?.scale ?? 1;
+    const dpr = Math.max(1, this.ownerWindow.devicePixelRatio);
+    const pinchZoom = this.ownerWindow.visualViewport?.scale ?? 1;
 
     if (this.devicePixelsSupported) {
       // Use the real pixel size if we know it, plus meet the min pixel ratio requirement and add in pinch zoom
@@ -597,7 +599,7 @@ export class ShaderMount {
       this.resizeObserver = null;
     }
 
-    visualViewport?.removeEventListener('resize', this.handleVisualViewportChange);
+    this.ownerWindow.visualViewport?.removeEventListener('resize', this.handleVisualViewportChange);
     this.ownerDocument.removeEventListener('visibilitychange', this.handleDocumentVisibilityChange);
 
     this.uniformLocations = {};
@@ -756,16 +758,17 @@ function isSafari() {
 // with Safari, but we'd rather not try to detect zoom levels with other browsers
 // (e.g. Arc always has a sidebar, which affects outerWidth vs visualViewport.width).
 function bestGuessBrowserZoom(doc: Document) {
-  const viewportScale = visualViewport?.scale ?? 1;
-  const viewportWidth = visualViewport?.width ?? window.innerWidth;
-  const scrollbarWidth = window.innerWidth - doc.documentElement.clientWidth;
+  const view = doc.defaultView ?? window;
+  const viewportScale = view.visualViewport?.scale ?? 1;
+  const viewportWidth = view.visualViewport?.width ?? view.innerWidth;
+  const scrollbarWidth = view.innerWidth - doc.documentElement.clientWidth;
   const innerWidth = viewportScale * viewportWidth + scrollbarWidth;
 
   // outerWidth and innerWidth are always integers so we won't often get the original zoom ratio
   // E.g. given a 125% zoom, outerWidth = 1657, innerWidth = 1325, 1657 / 1325 = 1.2505660377
   // We check for common zoom levels and return the closest one if found.
 
-  const ratio = outerWidth / innerWidth;
+  const ratio = view.outerWidth / innerWidth;
   const zoomPercentageRounded = Math.round(100 * ratio);
 
   // All zoom levels divisible by 5%
