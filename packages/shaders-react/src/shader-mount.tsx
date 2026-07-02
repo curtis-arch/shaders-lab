@@ -48,6 +48,41 @@ export interface ShaderComponentProps extends Omit<React.ComponentProps<'div'>, 
   height?: string | number;
 }
 
+function isImageElement(value: unknown): value is HTMLImageElement {
+  if (typeof HTMLImageElement !== 'undefined' && value instanceof HTMLImageElement) {
+    return true;
+  }
+
+  if (!value || typeof value !== 'object') return false;
+
+  const element = value as Partial<HTMLImageElement> & { nodeType?: number; tagName?: string };
+  return (
+    element.nodeType === 1 &&
+    element.tagName?.toUpperCase() === 'IMG' &&
+    typeof element.src === 'string' &&
+    typeof element.complete === 'boolean' &&
+    typeof element.naturalWidth === 'number' &&
+    typeof element.naturalHeight === 'number'
+  );
+}
+
+function loadUniformImage(url: string, crossOrigin: boolean): Promise<HTMLImageElement | undefined> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (crossOrigin) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = () => {
+      setMinImageSize(img);
+      resolve(img);
+    };
+    img.onerror = () => {
+      resolve(undefined);
+    };
+    img.src = url;
+  });
+}
+
 /** Parse the provided uniforms, turning URL strings into loaded images */
 async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<ShaderMountUniforms> {
   const processedUniforms = {} as ShaderMountUniforms;
@@ -82,25 +117,24 @@ async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<
         return;
       }
 
-      const imagePromise = new Promise<void>((resolve, reject) => {
-        const img = new Image();
-        if (isExternalUrl(url)) {
-          img.crossOrigin = 'anonymous';
-        }
-        img.onload = () => {
-          setMinImageSize(img);
+      const imagePromise = loadUniformImage(url, isExternalUrl(url)).then(async (img) => {
+        if (img) {
           processedUniforms[key] = img;
-          resolve();
-        };
-        img.onerror = () => {
-          console.error(`Could not set uniforms. Failed to load image at ${url}`);
-          reject();
-        };
-        img.src = url;
+          return;
+        }
+
+        console.error(`Could not set uniforms. Failed to load image at ${url}`);
+
+        if (url !== emptyPixel) {
+          const fallbackImage = await loadUniformImage(emptyPixel, false);
+          if (fallbackImage) {
+            processedUniforms[key] = fallbackImage;
+          }
+        }
       });
 
       imageLoadPromises.push(imagePromise);
-    } else if (value instanceof HTMLImageElement) {
+    } else if (isImageElement(value)) {
       setMinImageSize(value);
       processedUniforms[key] = value;
     } else {

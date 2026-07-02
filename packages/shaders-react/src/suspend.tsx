@@ -66,9 +66,16 @@ function query<Keys extends Tuple<unknown>, Fn extends (...keys: Keys) => Promis
   throw entry.promise;
 }
 
+function evictSuspendKey(keys: Tuple<unknown>): void {
+  const index = globalCache.findIndex((entry) => shallowEqualArrays(keys, entry.keys));
+  if (index !== -1) {
+    globalCache.splice(index, 1);
+  }
+}
+
 const suspend = <Keys extends Tuple<unknown>, Fn extends (...keys: Keys) => Promise<unknown>>(
   fn: Fn | Promise<unknown>,
   keys?: Keys
 ): Await<ReturnType<Fn>> => query(fn, keys);
 
-export { suspend };
+export { evictSuspendKey, suspend };

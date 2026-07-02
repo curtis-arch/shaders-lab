@@ -1,8 +1,30 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { suspend } from './suspend.js';
+import { evictSuspendKey, suspend } from './suspend.js';
 import { transparentPixel } from './transparent-pixel.js';
 
 type ProcessImage = (imageUrl: string) => Promise<Blob>;
+type ProcessedImageCacheKey = [string, string];
+
+const MAX_SUSPENDED_PROCESSED_IMAGE_CACHE_ENTRIES = 24;
+const suspendedProcessedImageCacheKeys: ProcessedImageCacheKey[] = [];
+
+function retainSuspendedProcessedImageCacheKey(key: ProcessedImageCacheKey): void {
+  const existingIndex = suspendedProcessedImageCacheKeys.findIndex(
+    ([imageUrl, suspendKey]) => imageUrl === key[0] && suspendKey === key[1]
+  );
+  if (existingIndex !== -1) {
+    suspendedProcessedImageCacheKeys.splice(existingIndex, 1);
+  }
+
+  suspendedProcessedImageCacheKeys.push(key);
+
+  while (suspendedProcessedImageCacheKeys.length > MAX_SUSPENDED_PROCESSED_IMAGE_CACHE_ENTRIES) {
+    const evictedKey = suspendedProcessedImageCacheKeys.shift();
+    if (evictedKey) {
+      evictSuspendKey(evictedKey);
+    }
+  }
+}
 
 export function useProcessedImageUrl(
   imageUrl: string,
@@ -39,7 +61,11 @@ export function useProcessedImageUrl(
 
   const suspendedBlob =
     suspendWhenProcessingImage && typeof window !== 'undefined' && imageUrl
-      ? suspend((): Promise<Blob> => processImage(imageUrl), [imageUrl, suspendKey])
+      ? (() => {
+          const cacheKey: ProcessedImageCacheKey = [imageUrl, suspendKey];
+          retainSuspendedProcessedImageCacheKey(cacheKey);
+          return suspend((): Promise<Blob> => processImage(imageUrl), cacheKey);
+        })()
       : null;
 
   useLayoutEffect(() => {

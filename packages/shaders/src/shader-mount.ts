@@ -152,7 +152,7 @@ export class ShaderMount {
       uniformLocations[key] = this.gl.getUniformLocation(this.program!, key);
 
       // For texture uniforms, also look for the aspect ratio uniform
-      if (value instanceof HTMLImageElement) {
+      if (this.isImageElement(value)) {
         const aspectRatioUniformName = `${key}AspectRatio`;
         uniformLocations[aspectRatioUniformName] = this.gl.getUniformLocation(this.program!, aspectRatioUniformName);
       }
@@ -270,7 +270,7 @@ export class ShaderMount {
       this.gl.viewport(0, 0, this.gl.canvas.width, this.gl.canvas.height);
 
       // this is necessary to avoid flashes while resizing (the next scheduled render will set uniforms)
-      this.render(performance.now());
+      this.render(this.ownerWindow.performance.now());
     }
   };
 
@@ -318,9 +318,9 @@ export class ShaderMount {
 
   private requestRender = () => {
     if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
+      this.ownerWindow.cancelAnimationFrame(this.rafId);
     }
-    this.rafId = requestAnimationFrame(this.render);
+    this.rafId = this.ownerWindow.requestAnimationFrame(this.render);
   };
 
   /** Creates a texture from an image and sets it into a uniform value */
@@ -334,7 +334,7 @@ export class ShaderMount {
           }
 
           this.setUniformValues({ [uniformName]: image });
-          this.render(performance.now());
+          this.render(this.ownerWindow.performance.now());
         },
         { once: true }
       );
@@ -427,7 +427,7 @@ export class ShaderMount {
     Object.entries(updatedUniforms).forEach(([key, value]) => {
       // Grab the value to use in the uniform cache
       let cacheValue: ShaderMountUniforms[keyof ShaderMountUniforms] | string = value;
-      if (value instanceof HTMLImageElement) {
+      if (this.isImageElement(value)) {
         // Images use their src for the cache value to save memory
         cacheValue = `${value.src.slice(0, 200)}|${value.naturalWidth}x${value.naturalHeight}`;
       }
@@ -443,7 +443,7 @@ export class ShaderMount {
         return;
       }
 
-      if (value instanceof HTMLImageElement) {
+      if (this.isImageElement(value)) {
         // Texture case, requires a good amount of code so it gets its own function:
         this.setTextureUniform(key, value);
       } else if (Array.isArray(value)) {
@@ -510,8 +510,8 @@ export class ShaderMount {
   /** Set a frame to get a deterministic result, frames are literally just milliseconds from zero since the animation started */
   public setFrame = (newFrame: number): void => {
     this.currentFrame = newFrame;
-    this.lastRenderTime = performance.now();
-    this.render(performance.now());
+    this.lastRenderTime = this.ownerWindow.performance.now();
+    this.render(this.ownerWindow.performance.now());
   };
 
   /** Set an animation speed (or 0 to stop animation) */
@@ -526,13 +526,13 @@ export class ShaderMount {
 
     if (this.rafId === null && newSpeed !== 0) {
       // Moving from 0 to animating, kick off a new rAF loop
-      this.lastRenderTime = performance.now();
-      this.rafId = requestAnimationFrame(this.render);
+      this.lastRenderTime = this.ownerWindow.performance.now();
+      this.rafId = this.ownerWindow.requestAnimationFrame(this.render);
     }
 
     if (this.rafId !== null && newSpeed === 0) {
       // Moving from animating to not animating, cancel the rAF loop
-      cancelAnimationFrame(this.rafId);
+      this.ownerWindow.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
   };
@@ -556,7 +556,16 @@ export class ShaderMount {
     this.setUniformValues(newUniforms);
     this.providedUniforms = { ...this.providedUniforms, ...newUniforms };
 
-    this.render(performance.now());
+    this.render(this.ownerWindow.performance.now());
+  };
+
+  private isImageElement = (value: unknown): value is HTMLImageElement => {
+    const ImageElement = (this.ownerWindow as Window & typeof globalThis).HTMLImageElement;
+    if (typeof ImageElement === 'function' && value instanceof ImageElement) {
+      return true;
+    }
+
+    return isImageElementLike(value);
   };
 
   private handleDocumentVisibilityChange = () => {
@@ -570,7 +579,7 @@ export class ShaderMount {
 
     // Cancel the rAF loop
     if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
+      this.ownerWindow.cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
 
@@ -732,6 +741,20 @@ export type ImageShaderPreset<T> = {
    */
   params: Required<Omit<T, 'image'>>;
 };
+
+function isImageElementLike(value: unknown): value is HTMLImageElement {
+  if (!value || typeof value !== 'object') return false;
+
+  const element = value as Partial<HTMLImageElement> & { nodeType?: number; tagName?: string };
+  return (
+    element.nodeType === 1 &&
+    element.tagName?.toUpperCase() === 'IMG' &&
+    typeof element.src === 'string' &&
+    typeof element.complete === 'boolean' &&
+    typeof element.naturalWidth === 'number' &&
+    typeof element.naturalHeight === 'number'
+  );
+}
 
 function isSafari() {
   const ua = navigator.userAgent.toLowerCase();
