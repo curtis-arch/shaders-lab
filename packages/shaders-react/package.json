@@ -1,6 +1,7 @@
 {
   "name": "@colabby-lab/shaders-react",
   "version": "0.0.76",
+  "author": "CURTIS Digital Inc.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,

@@ -146,6 +146,10 @@ async function processUniforms(uniformsProp: ShaderMountUniformsReact): Promise<
   return processedUniforms;
 }
 
+function handleShaderMountError(error: unknown): void {
+  console.error('Collab.ly Lab: ShaderMount failed', error);
+}
+
 /**
  * A React component that mounts a shader and updates its uniforms as the component's props change
  * If you pass a string as a uniform value, it will be assumed to be a URL and attempted to be loaded as an image
@@ -176,6 +180,16 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
     // Initialize the ShaderMountVanilla
     useEffect(() => {
       let isStale = false;
+      setIsInitialized(false);
+
+      const handleInitFailure = (error: unknown) => {
+        if (!isStale) {
+          handleShaderMountError(error);
+          shaderMountRef.current?.dispose();
+          shaderMountRef.current = null;
+          setIsInitialized(false);
+        }
+      };
 
       const initShader = async () => {
         const uniforms = await processUniforms(uniformsProp);
@@ -197,7 +211,7 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
         }
       };
 
-      initShader();
+      initShader().catch(handleInitFailure);
 
       return () => {
         isStale = true;
@@ -210,6 +224,15 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
     useEffect(() => {
       let isStale = false;
 
+      const handleUpdateFailure = (error: unknown) => {
+        if (!isStale) {
+          handleShaderMountError(error);
+          shaderMountRef.current?.dispose();
+          shaderMountRef.current = null;
+          setIsInitialized(false);
+        }
+      };
+
       const updateUniforms = async () => {
         const uniforms = await processUniforms(uniformsProp);
 
@@ -220,7 +243,7 @@ export const ShaderMount: React.FC<ShaderMountProps> = forwardRef<ShaderElement,
         }
       };
 
-      updateUniforms();
+      updateUniforms().catch(handleUpdateFailure);
 
       return () => {
         isStale = true;

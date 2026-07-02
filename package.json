@@ -2,6 +2,7 @@
   "name": "collably-lab",
   "private": true,
   "version": "0.0.0",
+  "author": "CURTIS Digital Inc.",
   "license": "MIT",
   "workspaces": [
     "docs",

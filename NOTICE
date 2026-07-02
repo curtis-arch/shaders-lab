@@ -1,4 +1,5 @@
 Collab.ly Lab
 
 This repository is an internal Collab.ly Lab fork of shader code by Lost Coast Labs, Inc.
+Portions of the shader implementation remain derived from Lost Coast Labs, Inc. code used under MIT License terms.
 See LICENSE for MIT License terms.
