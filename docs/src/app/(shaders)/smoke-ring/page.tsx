@@ -62,7 +62,7 @@ const SmokeRingWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a colorInner param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, smokeRingDef, setColors);
+  useUrlParams(params, setParams, smokeRingDef, setColors, colors);
   usePresetHighlight(smokeRingPresets, params);
   cleanUpLevaParams(params);
 

@@ -54,7 +54,7 @@ const WarpWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, warpDef, setColors);
+  useUrlParams(params, setParams, warpDef, setColors, colors);
   usePresetHighlight(warpPresets, params);
   cleanUpLevaParams(params);
 

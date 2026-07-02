@@ -53,7 +53,7 @@ const MeshGradientWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, meshGradientDef, setColors);
+  useUrlParams(params, setParams, meshGradientDef, setColors, colors);
   usePresetHighlight(meshGradientPresets, params);
   cleanUpLevaParams(params);
 

@@ -120,7 +120,6 @@ export function ShaderDetails({
 }) {
   const componentName = shaderDef.name === 'Halftone CMYK' ? 'HalftoneCmyk' : shaderDef.name.replace(/ /g, '');
 
-  const installationCode = 'npm i @colabby-lab/shaders-react';
   const image = codeSampleImageName ? `/${codeSampleImageName}` : '/flowers.webp';
 
   const code = `import { ${componentName} } from '@colabby-lab/shaders-react';
@@ -160,19 +159,6 @@ export function ShaderDetails({
 
   return (
     <div className="mt-24 flex w-full flex-col gap-32 md:mt-40 [&_a]:link [&>section]:flex [&>section]:flex-col [&>section]:gap-16">
-      <section>
-        <div className="flex items-center gap-8">
-          <h2 className="text-2xl font-medium lowercase">Installation</h2>
-          <CopyButton
-            className="-mt-14 -mb-16 size-32 rounded-md outline-0 outline-focus transition-colors hover:bg-backplate-1 focus-visible:outline-2 active:bg-backplate-2 squircle:rounded-lg"
-            getText={() => installationCode}
-          />
-        </div>
-        <pre className="no-scrollbar w-full overflow-x-auto rounded-xl bg-backplate-1 p-24 text-code squircle:rounded-2xl">
-          {installationCode}
-        </pre>
-      </section>
-
       <section>
         <div className="flex items-center gap-8">
           <h2 className="text-2xl font-medium lowercase">Code</h2>

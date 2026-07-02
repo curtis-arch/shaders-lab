@@ -76,6 +76,9 @@ export function useColors({ defaultColors, maxColorCount }: UseColorsArgs) {
         })
       )
     );
+    window.setTimeout(() => {
+      setColorCount({ colorCount: colors.length });
+    }, 0);
   };
 
   const colors = Object.values(levaColors) as unknown as string[];

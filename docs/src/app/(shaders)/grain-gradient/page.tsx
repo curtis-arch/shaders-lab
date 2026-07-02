@@ -59,7 +59,7 @@ const GrainGradientWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, grainGradientDef, setColors);
+  useUrlParams(params, setParams, grainGradientDef, setColors, colors);
   usePresetHighlight(grainGradientPresets, params);
   cleanUpLevaParams(params);
 

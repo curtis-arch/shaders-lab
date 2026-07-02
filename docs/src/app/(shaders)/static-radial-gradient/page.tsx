@@ -58,7 +58,7 @@ const StaticRadialGradientWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, staticRadialGradientDef, setColors);
+  useUrlParams(params, setParams, staticRadialGradientDef, setColors, colors);
   usePresetHighlight(staticRadialGradientPresets, params);
   cleanUpLevaParams(params);
 

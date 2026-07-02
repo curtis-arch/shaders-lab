@@ -57,7 +57,7 @@ const SwirlWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a colorBack param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, swirlDef, setColors);
+  useUrlParams(params, setParams, swirlDef, setColors, colors);
   usePresetHighlight(swirlPresets, params);
   cleanUpLevaParams(params);
 

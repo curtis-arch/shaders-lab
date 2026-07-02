@@ -58,7 +58,7 @@ const DotOrbitWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, dotOrbitDef, setColors);
+  useUrlParams(params, setParams, dotOrbitDef, setColors, colors);
   usePresetHighlight(dotOrbitPresets, params);
   cleanUpLevaParams(params);
 

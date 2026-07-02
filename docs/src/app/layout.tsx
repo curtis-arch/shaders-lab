@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import '../index.css';
 import { SavePreviousPathname } from '@/components/save-previous-pathname';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 
 export const metadata: Metadata = {
   title: 'Collab.ly Lab - Shader Playground',
@@ -33,11 +34,13 @@ export default function RootLayout({ children }: React.PropsWithChildren) {
   return (
     <html lang="en">
       <body className="min-w-[320px] overflow-y-scroll antialiased">
-        <div className="isolate min-h-dvh bg-background">
-          <div inert className="absolute top-0 right-0 left-0 -z-1 h-800 bg-linear-to-b from-header" />
-          {children}
-        </div>
-        <SavePreviousPathname />
+        <NuqsAdapter>
+          <div className="isolate min-h-dvh bg-background">
+            <div inert className="absolute top-0 right-0 left-0 -z-1 h-800 bg-linear-to-b from-header" />
+            {children}
+          </div>
+          <SavePreviousPathname />
+        </NuqsAdapter>
       </body>
     </html>
   );

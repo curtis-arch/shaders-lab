@@ -1,5 +1,5 @@
 'use client';
-import { SerializableValue, serializeParams } from '@/helpers/url-serializer';
+import { createShaderUrl } from '@/helpers/url-serializer';
 import { ShaderDef } from '@/shader-defs/shader-def-types';
 import { Leva } from 'leva';
 import { CopyButton } from './copy-button';
@@ -127,9 +127,8 @@ export function CopyLinkButton({
   return (
     <CopyButton
       getText={() => {
-        const baseUrl = typeof window !== 'undefined' ? window.location.href.split('#')[0] : '';
-        const serialized = serializeParams(currentParams as Record<string, SerializableValue>, shaderDef.params);
-        return `${baseUrl}#${serialized}`;
+        const href = typeof window !== 'undefined' ? window.location.href : '';
+        return createShaderUrl(currentParams, shaderDef.params, href);
       }}
       className={className}
     >

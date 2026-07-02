@@ -50,7 +50,7 @@ const SimplexNoiseWithControls = () => {
   // Reset to defaults on mount, so that Leva doesn't show values from other
   // shaders when navigating (if two shaders have a color1 param for example)
   useResetLevaParams(params, setParams, defaults);
-  useUrlParams(params, setParams, simplexNoiseDef, setColors);
+  useUrlParams(params, setParams, simplexNoiseDef, setColors, colors);
   usePresetHighlight(simplexNoisePresets, params);
   cleanUpLevaParams(params);
 
