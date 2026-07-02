@@ -28,6 +28,18 @@ const valuesEqual = (a: SerializableValue | null, b: SerializableValue | null): 
   return a === b;
 };
 
+const paramValuesEqual = (a: SerializableValue | null, b: SerializableValue | null, def?: ParamDef): boolean => {
+  if (!def || a === null || b === null) {
+    return valuesEqual(a, b);
+  }
+
+  try {
+    return serializeParamValue(a, def) === serializeParamValue(b, def);
+  } catch {
+    return valuesEqual(a, b);
+  }
+};
+
 const createParamParser = (def: ParamDef) =>
   createParser<SerializableValue>({
     parse(value) {
@@ -48,6 +60,13 @@ const createParamParser = (def: ParamDef) =>
 const hasQueryValues = (queryParams: Record<string, SerializableValue | null>): boolean =>
   Object.values(queryParams).some((value) => value !== null);
 
+const getQueryParamsKey = (queryParams: Record<string, SerializableValue | null>): string =>
+  JSON.stringify(
+    Object.entries(queryParams)
+      .filter(([, value]) => value !== null)
+      .sort(([a], [b]) => a.localeCompare(b))
+  );
+
 const pickPresentQueryParams = (
   queryParams: Record<string, SerializableValue | null>
 ): Record<string, SerializableValue> =>
@@ -55,17 +74,25 @@ const pickPresentQueryParams = (
 
 const getChangedParams = (
   nextParams: Record<string, SerializableValue | null>,
-  queryParams: Record<string, SerializableValue | null>
+  queryParams: Record<string, SerializableValue | null>,
+  paramDefs: ParamDef[]
 ) =>
   Object.fromEntries(
-    Object.entries(nextParams).filter(([key, value]) => !valuesEqual(value, queryParams[key] ?? null))
+    Object.entries(nextParams).filter(([key, value]) => {
+      const def = paramDefs.find((param) => param.name === key);
+      return !paramValuesEqual(value, queryParams[key] ?? null, def);
+    })
   ) as Record<string, SerializableValue | null>;
 
 const queryValuesMatchCurrentParams = (
   currentParams: Record<string, SerializableValue | null>,
-  queryParams: Record<string, SerializableValue | null>
+  queryParams: Record<string, SerializableValue | null>,
+  paramDefs: ParamDef[]
 ): boolean =>
-  Object.entries(queryParams).every(([key, value]) => value === null || valuesEqual(currentParams[key] ?? null, value));
+  Object.entries(queryParams).every(([key, value]) => {
+    const def = paramDefs.find((param) => param.name === key);
+    return value === null || paramValuesEqual(currentParams[key] ?? null, value, def);
+  });
 
 export const useUrlParams = (
   params: any,
@@ -78,6 +105,7 @@ export const useUrlParams = (
   const colorsRef = useRef(colors);
   const skippedInitialSyncRef = useRef(false);
   const isHydratingQueryRef = useRef(false);
+  const lastAppliedQueryKeyRef = useRef<string | null>(null);
   const lastAppliedColorQueryRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -97,6 +125,7 @@ export const useUrlParams = (
     history: 'replace',
     shallow: true,
   });
+  const queryParamsKey = useMemo(() => getQueryParamsKey(queryParams), [queryParams]);
 
   useEffect(() => {
     const hashContent = window.location.hash.slice(1); // Remove #
@@ -137,10 +166,16 @@ export const useUrlParams = (
     const urlParams = pickPresentQueryParams(queryParams);
 
     if (Object.keys(urlParams).length === 0) {
+      lastAppliedQueryKeyRef.current = null;
       return;
     }
 
-    isHydratingQueryRef.current = true;
+    if (lastAppliedQueryKeyRef.current === queryParamsKey) {
+      return;
+    }
+
+    lastAppliedQueryKeyRef.current = queryParamsKey;
+    let appliedQueryValues = false;
 
     if (setColors) {
       const colorArrayParam = shaderDef.params.find((param) => param.type === 'string[]' && param.isColor);
@@ -151,6 +186,7 @@ export const useUrlParams = (
         const nextColorsKey = nextColors.join('\u0000');
         if (nextColorsKey !== lastAppliedColorQueryRef.current && !arraysEqual(nextColors, colorsRef.current ?? [])) {
           lastAppliedColorQueryRef.current = nextColorsKey;
+          appliedQueryValues = true;
           colorsRef.current = nextColors;
           setColors(nextColors);
         }
@@ -167,10 +203,13 @@ export const useUrlParams = (
     );
 
     if (Object.keys(changedLevaParams).length > 0) {
+      appliedQueryValues = true;
       paramsRef.current = { ...paramsRef.current, ...changedLevaParams };
       setParamsSafe(paramsRef.current, setParams, changedLevaParams);
     }
-  }, [queryParams, setParams, setColors, shaderDef.params]);
+
+    isHydratingQueryRef.current = appliedQueryValues;
+  }, [queryParams, queryParamsKey, setParams, setColors, shaderDef.params]);
 
   useEffect(() => {
     const currentParams = colors ? { ...params, colors } : params;
@@ -184,13 +223,13 @@ export const useUrlParams = (
     }
 
     if (isHydratingQueryRef.current) {
-      if (queryValuesMatchCurrentParams(nextParams, queryParams)) {
+      if (queryValuesMatchCurrentParams(nextParams, queryParams, shaderDef.params)) {
         isHydratingQueryRef.current = false;
       }
       return;
     }
 
-    const changedParams = getChangedParams(nextParams, queryParams);
+    const changedParams = getChangedParams(nextParams, queryParams, shaderDef.params);
     if (Object.keys(changedParams).length > 0) {
       setQueryParams(changedParams);
     }
